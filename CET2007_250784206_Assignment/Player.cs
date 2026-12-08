@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Runtime.InteropServices.Marshalling;
 using System.Text;
 
@@ -9,29 +10,47 @@ namespace CET2007_250784206_Assignment
     {
         public int PlayerId { get; private set; }
         public string Username { get; private set; }
-        public int HoursPlayed { get; set; }
-        public int HighScore { get; set; }
+       
+        List<PlayerStats> playerStats = new List<PlayerStats>();
 
-        public Player( string username, int hoursPlayed, int highScore)
+        public Player( string username)
         {
             PlayerId = Random.Shared.Next(100000, 999999); ;
             Username = username;
-            HoursPlayed = hoursPlayed;
-            HighScore = highScore;
+            
         }
 
-        public void AddHoursPlayed(int hours)
+        public void RecordStats(int gameId, double hours, int score)
         {
-            HoursPlayed += hours;
+            var stats = new PlayerStats(gameId, hours, score);
+           
+            playerStats.Add(stats);
         }
 
-        public void UpdateHighScore(int newScore)
+        public void UpdateStats(int gameId, double hours, int score)
         {
-            if (newScore > HighScore)
+            var stats = playerStats.FirstOrDefault(s => s.GameId == gameId);
+            if (stats != null)
             {
-                HighScore = newScore;
+                stats.RecordGameplay(hours, score);
+               
             }
         }
+
+        public void DisplayAllStats()
+        {
+            Console.WriteLine($"Stats for Player: {Username} (ID: {PlayerId})");
+            foreach (var stats in playerStats)
+            {
+                Console.WriteLine(stats.ToString());
+            }
+        }
+
+        public override string ToString()
+        {
+            return $"PlayerId: {PlayerId}, Username: {Username} Total Hours Played: {playerStats.Sum(s => s.HoursPlayed)}";
+        }
+
     }
 }   
 
