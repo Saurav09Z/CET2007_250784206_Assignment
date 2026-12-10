@@ -13,9 +13,9 @@ namespace CET2007_250784206_Assignment
        
         List<PlayerStats> playerStats = new List<PlayerStats>();
 
-        public Player( string username)
+        public Player( int playerId, string username)
         {
-            PlayerId = Random.Shared.Next(100000, 999999); ;
+            PlayerId = playerId;
             Username = username;
             
         }
@@ -48,7 +48,7 @@ namespace CET2007_250784206_Assignment
 
         public override string ToString()
         {
-            return $"PlayerId: {PlayerId}, Username: {Username} Total Hours Played: {playerStats.Sum(s => s.HoursPlayed)}";
+            return $"PlayerId: {PlayerId}, Username: {Username}";
         }
 
     }
