@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace CET2007_250784206_Assignment
+namespace Services
 {
     internal class PlayerManager
     {

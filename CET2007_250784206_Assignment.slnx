@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="Business_Logic/Services.csproj" Id="244223eb-0caa-4c42-8c86-19ad1de31ad0" />
   <Project Path="CET2007_250784206_Assignment/CET2007_250784206_Assignment.csproj" />
+  <Project Path="Presistence/Presistence.csproj" Id="2796c329-dd94-495a-bcf3-42c598cc5fa2" />
 </Solution>
