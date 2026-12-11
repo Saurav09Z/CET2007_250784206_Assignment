@@ -4,7 +4,7 @@ using System.Data;
 using System.Runtime.InteropServices.Marshalling;
 using System.Text;
 
-namespace CET2007_250784206_Assignment
+namespace Services
 {
     internal class Player
     {
