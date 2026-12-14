@@ -37,9 +37,12 @@ namespace Services
             return player;
         }
 
-        public IReadOnlyList<Player> GetAllPlayers()
+        public void GetAllPlayers()
         {
-            return players.AsReadOnly();
+            foreach (var player in players)
+            {
+                Console.WriteLine(player.ToString());
+            }
         }
 
     }

@@ -10,12 +10,20 @@ namespace Services
 
         public GameLibary()
         {
-            games = new List<Game>();
+            games = new List<Game> {
+              new Game(1, "Siva: The Third Eye", "Action-Adventure"),
+              new Game(2, "Star Crusher", "Action-Arcade"),
+            };
+                
         }
 
-        public void AddGame(Game game)
+        public void ListAllGames()
         {
-            games.Add(game);
+            foreach (var game in games)
+            {
+                Console.WriteLine(game.ToString());
+            }
         }
+
     }
 }
