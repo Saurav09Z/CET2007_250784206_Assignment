@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Services
 {
-    internal class PlayerManager
+    public class PlayerManager
     {
         private List<Player> players = new List<Player>();
         private int _nextPlayerId = 1;
@@ -35,6 +35,12 @@ namespace Services
             var player = new Player(_nextPlayerId++, cleanName);
             players.Add(player);
             return player;
+        }
+
+        public Player GetPlayerById(int playerId)
+        {
+            return players.FirstOrDefault(p => p.PlayerId == playerId)
+             ?? throw new KeyNotFoundException($"Player with ID {playerId} was not found.");
         }
 
         public void GetAllPlayers()

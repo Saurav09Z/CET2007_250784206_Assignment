@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Services
 {
-    internal class GameLibary
+    public class GameLibary
     {
         private List<Game> games;
 

@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Services
 {
-    internal class Player
+    public class Player
     {
         public int PlayerId { get; private set; }
         public string Username { get; private set; }
@@ -44,6 +44,7 @@ namespace Services
             {
                 Console.WriteLine(stats.ToString());
             }
+            
         }
 
         public override string ToString()
