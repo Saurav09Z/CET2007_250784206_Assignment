@@ -8,7 +8,7 @@ namespace CET2007_250784206_Assignment
         {
            
                 PlayerManager playerManager = new PlayerManager();
-
+            GameLibary gameLibary = new GameLibary();
 
                 while (true)
                 {
@@ -75,30 +75,7 @@ namespace CET2007_250784206_Assignment
                             PromptGoBack();
                             break;
                         case 4:
-                        try
-                        {
-                            // Record gameplay statistics logic here
-                            Console.WriteLine("========= Record Gameplay Statistics =========");
-                            Console.Write("Player ID:");
-                            int playerId = int.Parse(Console.ReadLine() ?? "0");
-                            Player player = playerManager.GetPlayerById(playerId); // This will throw an exception if the player doesn't exist
-                            Console.Write("Game ID (1.Shiva, 2.Star Crusher): ");
-                            int gameId = int.Parse(Console.ReadLine());
-                            Console.Write("Hours Played: ");
-                            double hours = double.Parse(Console.ReadLine());
-                            Console.Write("Score: ");
-                            int score = int.Parse(Console.ReadLine());
-                            player.RecordStats(gameId, hours, score);
-                            player.DisplayAllStats();
-                            Console.WriteLine($"Recorded stats for Player ID {playerId}: Game ID {gameId}, Hours {hours}, Score {score}");
-
-                        }
-                        catch (Exception ex)
-                        {
-                            Console.WriteLine($"[Caught Error] {ex.Message}");
-                        }
-                            
-                            PromptGoBack();
+                            RecordGameplayStats(playerManager);
                             break;
                         case 5:
                             Console.WriteLine("Exiting...");
@@ -110,7 +87,53 @@ namespace CET2007_250784206_Assignment
             
 
         }
-        static void PromptGoBack()
+        public static void RecordGameplayStats(PlayerManager playerManager)
+        {
+            while (true)
+                        {
+                try
+                {
+                    Console.WriteLine("========= Record Gameplay Statistics =========");
+                    int playerId = ReadInt("Player ID: ");
+                    Player player = playerManager.GetPlayerById(playerId); // This will throw an exception if the player doesn't exist
+                    int gameId = ReadInt("Game ID (1.Shiva, 2.Star Crusher): ");
+                    if (gameId != 1 && gameId != 2)
+                    {
+                        throw new ArgumentException("Invalid Game ID. Please enter 1 or 2.");
+                    }
+                    if (player.HasStatsForGame(gameId))
+                    {
+                       throw new InvalidOperationException("Player already has stats recorded for this game.");
+                    }
+                    Console.Write("Hours Played: ");
+                    double hours = double.Parse(Console.ReadLine());
+                    Console.Write("Score: ");
+                    int score = int.Parse(Console.ReadLine());
+                    player.RecordStats(gameId, hours, score);
+                    player.DisplayAllStats();
+                    Console.WriteLine($"Recorded stats for Player ID {playerId}: Game ID {gameId}, Hours {hours}, Score {score}");
+                    Console.Write("Press any key to continue or '0' to exit: ");
+                    if (Console.ReadKey(true).KeyChar == '0')
+                    {
+                        return;
+                    }
+                    Console.Clear();
+                   
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[Caught Error] {ex.Message}");
+                    Console.Write("Press any key to continue or '0' to exit: ");
+                    if (Console.ReadKey(true).KeyChar == '0')
+                    {
+                        return;
+                    }
+                    Console.Clear();
+                }
+            }
+            
+        }
+        public static void PromptGoBack()
         {
             Console.WriteLine("\n------------------------------------");
             Console.Write("Press 1 to go back to the main menu: ");
@@ -120,6 +143,20 @@ namespace CET2007_250784206_Assignment
             {
                 // Ignore any other accidental key presses
             }
+        }
+        public static int ReadInt(string prompt)
+        {
+           
+                Console.Write(prompt);
+                string input = Console.ReadLine()?.Trim() ?? "";
+
+                if (int.TryParse(input, out int result))
+                {
+                    return result;
+                }
+
+                throw new ArgumentException("Invalid input. Please enter a valid integer.");
+            
         }
     }
 }

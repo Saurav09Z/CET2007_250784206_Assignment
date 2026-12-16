@@ -47,6 +47,10 @@ namespace Services
             
         }
 
+        public bool HasStatsForGame(int gameId)
+        {
+            return playerStats.Any(s => s.GameId == gameId);
+        }
         public override string ToString()
         {
             return $"PlayerId: {PlayerId}, Username: {Username}";
