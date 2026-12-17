@@ -18,24 +18,24 @@ namespace Services
             HighScore = highScore;
         }
 
-       public void RecordGameplay(double hours, int score)
+        public void RecordGameplay(double hours, int score)
         {
             HoursPlayed += hours;
+
             if (score > HighScore)
             {
                 HighScore = score;
             }
-        }
-
-        public void UpdateHighScore(int newScore)
-        {
-            if (newScore > HighScore)
-            {
-                HighScore = newScore;
+            else
+            { 
+                Console.WriteLine($"\nScore {score} is not higher than the current high score {HighScore}. High score remains unchanged.\n");
             }
+        
         }
 
-      
+
+
+
 
         public override string ToString()
         {

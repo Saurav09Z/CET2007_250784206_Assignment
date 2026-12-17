@@ -29,23 +29,40 @@ namespace Services
 
         public void UpdateStats(int gameId, double hours, int score)
         {
+            //PlayerStats stats = null;
+            //Console.WriteLine("Old stats: ");
+            //foreach (var item in playerStats)
+            //{
+            //    if(item.GameId == gameId)
+            //    {
+            //        Console.WriteLine(item.ToString());
+
+            //        stats = item;
+            //    }
+            //}
+
+
             var stats = playerStats.FirstOrDefault(s => s.GameId == gameId);
-            if (stats != null)
+            if (stats!=null)
             {
                 stats.RecordGameplay(hours, score);
-               
+                return;
             }
+
+            throw new InvalidOperationException($"No existing stats found for Game ID {gameId} to update.");
         }
 
         public void DisplayAllStats()
         {
-            Console.WriteLine($"Stats for Player: {Username} (ID: {PlayerId})");
+            Console.WriteLine($"\nStats for Player: {Username} (ID: {PlayerId})");
             foreach (var stats in playerStats)
             {
                 Console.WriteLine(stats.ToString());
             }
-            
+            Console.WriteLine(); // Add an empty line for better readability
         }
+
+
 
         public bool HasStatsForGame(int gameId)
         {

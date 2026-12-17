@@ -1,124 +1,135 @@
 ﻿using System.Numerics;
-using Services; 
+using Services;
 namespace CET2007_250784206_Assignment
 {
     internal class Program
     {
         static void Main(string[] args)
         {
-           
-                PlayerManager playerManager = new PlayerManager();
+
+            PlayerManager playerManager = new PlayerManager();
             GameLibary gameLibary = new GameLibary();
 
-                while (true)
+            while (true)
+            {
+
+
+                Console.Clear();
+                Console.WriteLine("====================================");
+                Console.WriteLine("   Welcome to the Game Library & Players Stat Manager!  ");
+                Console.WriteLine("====================================");
+                Console.WriteLine("1. Add Player");
+                Console.WriteLine("2. List All Games");
+                Console.WriteLine("3. List All Players");
+                Console.WriteLine("4. Record Gameplay Statistics");
+                Console.WriteLine("5. Update Gameplay Statistics");
+                Console.WriteLine("6. Exit");
+                Console.Write("\nEnter your choice: ");
+
+                if (!int.TryParse(Console.ReadLine(), out int choice))
                 {
-
-
                     Console.Clear();
-                    Console.WriteLine("====================================");
-                    Console.WriteLine("   Welcome to the Game Library & Players Stat Manager!  ");
-                    Console.WriteLine("====================================");
-                    Console.WriteLine("1. Add Player");
-                    Console.WriteLine("2. List All Games");
-                    Console.WriteLine("3. List All Players");
-                    Console.WriteLine("4. Record Gameplay Statistics");
-                    Console.WriteLine("5. Exit");
-                    Console.Write("\nEnter your choice: ");
-                    
-                    if (!int.TryParse(Console.ReadLine(), out int choice))
-                    {
-                        Console.Clear();
-                        Console.WriteLine("[Error] Please enter a valid number.");
-                        PromptGoBack();
-                        continue;
-                    }
-                    Console.Clear();
+                    Console.WriteLine("[Error] Please enter a valid number.");
+                    PromptGoBack();
+                    continue;
+                }
 
-                    switch (choice)
-                    {
-                        case 1:
-                            //Add player logic here
-                           
-                            Console.WriteLine("========= Add Player =========");
-                            Console.Write("Enter username (or 0 to cancel): ");
-                            string username = Console.ReadLine()?? "";
-                            if (username.Trim() == "0")
-                            {
-                                Console.WriteLine("Operation cancelled.");
-                                break;
-                            }
-                            try
-                            {
+                Console.Clear();
+
+                switch (choice)
+                {
+                    case 1:
+                        //Add player logic here
+
+                        Console.WriteLine("========= Add Player =========");
+                        Console.Write("Enter username (or 0 to cancel): ");
+                        string username = Console.ReadLine() ?? "";
+                        if (username.Trim() == "0")
+                        {
+                            Console.WriteLine("Operation cancelled.");
+                            break;
+                        }
+                        try
+                        {
                             Player newPlayer = playerManager.AddPlayer(username);
                             Console.WriteLine($"Added: {newPlayer.ToString()}\n");
-                             }
-                             catch (Exception ex)
-                             {
+                        }
+                        catch (Exception ex)
+                        {
                             Console.WriteLine($"[Caught Error] {ex.Message}");
-                             
-                             }
-                             PromptGoBack();
-                        break;
-                        case 2:
-                            // List all games logic here
-                            Console.WriteLine("========= All games =========");
-                            GameLibary gameLibrary = new GameLibary();
-                            gameLibrary.ListAllGames();
-                          
-                            PromptGoBack();
-                        break;
-                        case 3:
-                            // List all players logic here
-                            Console.WriteLine("========= All players =========");
-                            playerManager.GetAllPlayers();
-                           
-                            PromptGoBack();
-                            break;
-                        case 4:
-                            RecordGameplayStats(playerManager);
-                            break;
-                        case 5:
-                            Console.WriteLine("Exiting...");
-                            return;
 
-                    }
+                        }
+                        PromptGoBack();
+                        break;
+                    case 2:
+                        // List all games logic here
+                        Console.WriteLine("========= All games =========");
+                        GameLibary gameLibrary = new GameLibary();
+                        gameLibrary.ListAllGames();
+
+                        PromptGoBack();
+                        break;
+                    case 3:
+                        // List all players logic here
+                        Console.WriteLine("========= All players =========");
+                        playerManager.GetAllPlayers();
+
+                        PromptGoBack();
+                        break;
+                    case 4:
+                        RecordGameplayStats(playerManager);
+                        break;
+                    case 5:
+                        UpdateGameplayStats(playerManager);
+                        break;
+                    case 6:
+                        Console.WriteLine("Exiting...");
+                        return;
+
                 }
-            
-            
+            }
+
+
 
         }
-        public static void RecordGameplayStats(PlayerManager playerManager)
+        public static void UpdateGameplayStats(PlayerManager playerManager)
         {
             while (true)
-                        {
+            {
                 try
                 {
-                    Console.WriteLine("========= Record Gameplay Statistics =========");
+                    Console.WriteLine("========= Update Gameplay Statistics =========");
                     int playerId = ReadInt("Player ID: ");
+
                     Player player = playerManager.GetPlayerById(playerId); // This will throw an exception if the player doesn't exist
+
                     int gameId = ReadInt("Game ID (1.Shiva, 2.Star Crusher): ");
                     if (gameId != 1 && gameId != 2)
                     {
                         throw new ArgumentException("Invalid Game ID. Please enter 1 or 2.");
                     }
-                    if (player.HasStatsForGame(gameId))
+                    if (!player.HasStatsForGame(gameId))
                     {
-                       throw new InvalidOperationException("Player already has stats recorded for this game.");
+                        throw new InvalidOperationException("No existing stats found for this game to update.");
                     }
-                    Console.Write("Hours Played: ");
+
+                    Console.Write("Additional Hours Played: ");
                     double hours = double.Parse(Console.ReadLine());
-                    Console.Write("Score: ");
-                    int score = int.Parse(Console.ReadLine());
-                    player.RecordStats(gameId, hours, score);
+
+                    int score = ReadInt("New Score: ");
+
+                    player.UpdateStats(gameId, hours, score);
+
                     player.DisplayAllStats();
-                    Console.WriteLine($"Recorded stats for Player ID {playerId}: Game ID {gameId}, Hours {hours}, Score {score}");
+
+                   
+
                     Console.Write("Press any key to continue or '0' to exit: ");
                     if (Console.ReadKey(true).KeyChar == '0')
                     {
                         return;
                     }
                     Console.Clear();
-                   
                 }
                 catch (Exception ex)
                 {
@@ -131,7 +142,56 @@ namespace CET2007_250784206_Assignment
                     Console.Clear();
                 }
             }
-            
+        }
+        public static void RecordGameplayStats(PlayerManager playerManager)
+        {
+            while (true)
+            {
+                try
+                {
+                    Console.WriteLine("========= Record Gameplay Statistics =========");
+                    int playerId = ReadInt("Player ID: ");
+                    Player player = playerManager.GetPlayerById(playerId); // This will throw an exception if the player doesn't exist
+
+                    int gameId = ReadInt("Game ID (1.Shiva, 2.Star Crusher): ");
+                    if (gameId != 1 && gameId != 2)
+                    {
+                        throw new ArgumentException("Invalid Game ID. Please enter 1 or 2.");
+                    }
+                    if (player.HasStatsForGame(gameId))
+                    {
+                        throw new InvalidOperationException("Player already has stats recorded for this game.");
+                    }
+                    Console.Write("Hours Played: ");
+                    double hours = double.Parse(Console.ReadLine());
+
+                    Console.Write("Score: ");
+                    int score = int.Parse(Console.ReadLine());
+
+                    player.RecordStats(gameId, hours, score);
+
+                    player.DisplayAllStats();
+                    
+                    Console.Write("Press any key to continue or '0' to exit: ");
+                    if (Console.ReadKey(true).KeyChar == '0')
+                    {
+                        return;
+                    }
+                    Console.Clear();
+
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[Caught Error] {ex.Message}");
+                    Console.Write("Press any key to continue or '0' to exit: ");
+                    if (Console.ReadKey(true).KeyChar == '0')
+                    {
+                        return;
+                    }
+                    Console.Clear();
+                }
+            }
+
         }
         public static void PromptGoBack()
         {
@@ -146,17 +206,17 @@ namespace CET2007_250784206_Assignment
         }
         public static int ReadInt(string prompt)
         {
-           
-                Console.Write(prompt);
-                string input = Console.ReadLine()?.Trim() ?? "";
 
-                if (int.TryParse(input, out int result))
-                {
-                    return result;
-                }
+            Console.Write(prompt);
+            string input = Console.ReadLine()?.Trim() ?? "";
 
-                throw new ArgumentException("Invalid input. Please enter a valid integer.");
-            
+            if (int.TryParse(input, out int result))
+            {
+                return result;
+            }
+
+            throw new ArgumentException("Invalid input. Please enter a valid integer.");
+
         }
     }
 }
