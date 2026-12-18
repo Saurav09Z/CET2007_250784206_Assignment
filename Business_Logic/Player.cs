@@ -55,9 +55,16 @@ namespace Services
         public void DisplayAllStats()
         {
             Console.WriteLine($"\nStats for Player: {Username} (ID: {PlayerId})");
-            foreach (var stats in playerStats)
+            if (playerStats.Count == 0)
             {
-                Console.WriteLine(stats.ToString());
+                Console.WriteLine("No stats available.");
+            }
+            else
+            {
+                foreach (var stats in playerStats)
+                {
+                    Console.WriteLine(stats.ToString());
+                }
             }
             Console.WriteLine(); // Add an empty line for better readability
         }

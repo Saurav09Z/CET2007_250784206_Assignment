@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using System.Xml.Serialization;
 using Services;
 namespace CET2007_250784206_Assignment
 {
@@ -23,13 +24,21 @@ namespace CET2007_250784206_Assignment
                 Console.WriteLine("3. List All Players");
                 Console.WriteLine("4. Record Gameplay Statistics");
                 Console.WriteLine("5. Update Gameplay Statistics");
-                Console.WriteLine("6. Exit");
+                Console.WriteLine("7. Search Players");
+                Console.WriteLine("8. Exit");
                 Console.Write("\nEnter your choice: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int choice))
                 {
-                    Console.Clear();
-                    Console.WriteLine("[Error] Please enter a valid number.");
+                    
+                    Console.WriteLine("\n[Error] Please enter a valid number.");
+                    PromptGoBack();
+                    continue;
+                }
+
+                if (choice < 1 || choice > 8)
+                {
+                    Console.WriteLine("\n[Error] Please enter a valid choice (1-8).");
                     PromptGoBack();
                     continue;
                 }
@@ -82,7 +91,10 @@ namespace CET2007_250784206_Assignment
                     case 5:
                         UpdateGameplayStats(playerManager);
                         break;
-                    case 6:
+                    case 7:
+                        SearchPlayers(playerManager);
+                        break;
+                    case 8:
                         Console.WriteLine("Exiting...");
                         return;
 
@@ -192,6 +204,111 @@ namespace CET2007_250784206_Assignment
                 }
             }
 
+        }
+
+        public static void SearchPlayers(PlayerManager playerManager)
+        {
+            while (true)
+            {
+                try
+                {
+                    Console.WriteLine("========= Search Players =========");
+                    Console.WriteLine("1. Search by ID");
+                    Console.WriteLine("2. Search by Username");
+                    Console.Write("Enter your choice (or 0 to exit): ");
+                    string choice = Console.ReadLine()?.Trim() ?? "";
+                    Console.Clear();
+                    switch (choice)
+                    {
+                        case "1":
+                          SearchById(playerManager);
+                            break;
+                            
+                        case "2":
+                          SearchByUsername(playerManager);
+                            break;
+                        case "0":
+                            return;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[Caught Error] {ex.Message}");
+                    Console.Write("Press any key to continue or '0' to Exit: ");
+                    if (Console.ReadKey(true).KeyChar == '0')
+                    {
+                        return;
+                    }
+                    Console.Clear();
+                }
+            }
+        }
+
+        public static void SearchByUsername(PlayerManager playerManager)
+        {
+            while (true)
+            {
+                try
+                {
+                    Console.WriteLine("========= Search by Username =========");
+                    Console.Write("Enter Username: ");
+                    string username = Console.ReadLine()?.Trim() ?? "";
+                    Player playerByUsername = playerManager.GetPlayerByUsername(username);
+                    Console.WriteLine($"Found: {playerByUsername.ToString()}\n");
+                    playerByUsername.DisplayAllStats();
+                    Console.Write("\nPress any key to continue or '0' to go back: ");
+                    if (Console.ReadKey(true).KeyChar == '0')
+                    {
+                        Console.Clear();
+                        return;
+                    }
+                    Console.Clear();
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[Caught Error] {ex.Message}");
+                    Console.Write("Press any key to continue or '0' to go back: ");
+                    if (Console.ReadKey(true).KeyChar == '0')
+                    {
+                        Console.Clear();
+                        return;
+                    }
+                    Console.Clear();
+                }
+            }
+        }
+
+        public static void SearchById(PlayerManager playerManager)
+        {
+            while (true)
+            {
+                try
+                {
+                    Console.WriteLine("========= Search by ID =========");
+                    int playerId = ReadInt("Enter Player ID: ");
+                    Player playerById = playerManager.GetPlayerById(playerId);
+                    Console.WriteLine($"Found: {playerById.ToString()}\n");
+                    playerById.DisplayAllStats();
+                    Console.Write("\nPress any key to continue or '0' to go back: ");
+                    if (Console.ReadKey(true).KeyChar == '0')
+                    {
+                        Console.Clear();
+                        return;
+                    }
+                    Console.Clear();
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[Caught Error] {ex.Message}");
+                    Console.Write("Press any key to continue or '0' to go back: ");
+                    if (Console.ReadKey(true).KeyChar == '0')
+                    {
+                        Console.Clear();
+                        return;
+                    }
+                    Console.Clear();
+                }
+            }
         }
         public static void PromptGoBack()
         {
