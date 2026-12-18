@@ -43,6 +43,12 @@ namespace Services
              ?? throw new KeyNotFoundException($"Player with ID {playerId} was not found.");
         }
 
+        public Player GetPlayerByUsername(string username)
+        {
+            return players.FirstOrDefault(p => p.Username.Equals(username, StringComparison.OrdinalIgnoreCase))
+             ?? throw new KeyNotFoundException($"Player with username '{username}' was not found.");
+        }
+
         public void GetAllPlayers()
         {
             foreach (var player in players)
