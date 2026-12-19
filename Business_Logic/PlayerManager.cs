@@ -49,12 +49,13 @@ namespace Services
              ?? throw new KeyNotFoundException($"Player with username '{username}' was not found.");
         }
 
-        public void GetAllPlayers()
+        public IEnumerable<Player> GetAllPlayers()
         {
-            foreach (var player in players)
-            {
-                Console.WriteLine(player.ToString());
-            }
+            //foreach (var player in players)
+            //{
+            //    Console.WriteLine(player.ToString());
+            //}
+            return players;
         }
 
     }

@@ -27,6 +27,18 @@ namespace Services
             playerStats.Add(stats);
         }
 
+        public double GetTotalHoursPlayed()
+        {
+            double totalHours = 0;
+            foreach (var stats in playerStats)
+            {
+                totalHours += stats.HoursPlayed;
+            }
+            return totalHours;
+
+            //return playerStats.Sum(stats => stats.HoursPlayed);
+        }
+
         public void UpdateStats(int gameId, double hours, int score)
         {
             //PlayerStats stats = null;
