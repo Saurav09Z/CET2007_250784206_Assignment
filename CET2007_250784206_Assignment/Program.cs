@@ -24,7 +24,8 @@ namespace CET2007_250784206_Assignment
                 Console.WriteLine("3. List All Players");
                 Console.WriteLine("4. Record Gameplay Statistics");
                 Console.WriteLine("5. Update Gameplay Statistics");
-                Console.WriteLine("7. Search Players");
+                Console.WriteLine("6. Search Players");
+                Console.WriteLine("7. Generate Most Active Players Report");
                 Console.WriteLine("8. Exit");
                 Console.Write("\nEnter your choice: ");
 
@@ -81,7 +82,10 @@ namespace CET2007_250784206_Assignment
                     case 3:
                         // List all players logic here
                         Console.WriteLine("========= All players =========");
-                        playerManager.GetAllPlayers();
+                        foreach (var player in playerManager.GetAllPlayers())
+                        {
+                            Console.WriteLine(player.ToString());
+                        }
 
                         PromptGoBack();
                         break;
@@ -91,8 +95,13 @@ namespace CET2007_250784206_Assignment
                     case 5:
                         UpdateGameplayStats(playerManager);
                         break;
-                    case 7:
+                    case 6:
                         SearchPlayers(playerManager);
+                        break;
+                    case 7:
+                        var report = new MostActiveReport(playerManager.GetAllPlayers().ToList());
+                        report.GenerateReport();
+                        PromptGoBack();
                         break;
                     case 8:
                         Console.WriteLine("Exiting...");
