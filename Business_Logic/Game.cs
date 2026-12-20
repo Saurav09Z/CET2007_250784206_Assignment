@@ -7,7 +7,7 @@ namespace Services
     /// <summary>
     /// Represents a game.
     /// </summary>
-    internal class Game
+    public class Game
     {
         public int GameId { get; private set; }
         public string Title { get; set; }

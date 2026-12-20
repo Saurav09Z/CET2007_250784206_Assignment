@@ -37,16 +37,15 @@ namespace Services
             return player;
         }
 
-        public Player GetPlayerById(int playerId)
+        public Player? GetPlayerById(int playerId)
         {
-            return players.FirstOrDefault(p => p.PlayerId == playerId)
-             ?? throw new KeyNotFoundException($"Player with ID {playerId} was not found.");
+            return players.FirstOrDefault(p => p.PlayerId == playerId);
         }
 
-        public Player GetPlayerByUsername(string username)
+        public Player? GetPlayerByUsername(string username)
         {
-            return players.FirstOrDefault(p => p.Username.Equals(username, StringComparison.OrdinalIgnoreCase))
-             ?? throw new KeyNotFoundException($"Player with username '{username}' was not found.");
+            return players.FirstOrDefault(p => p.Username.Equals(username, StringComparison.OrdinalIgnoreCase));
+             
         }
 
         public IEnumerable<Player> GetAllPlayers()

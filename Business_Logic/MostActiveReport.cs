@@ -13,12 +13,14 @@ namespace Services
 
         public override void GenerateReport()
         {
+            int count = 1;
             Players.Sort((p1, p2) => p2.GetTotalHoursPlayed().CompareTo(p1.GetTotalHoursPlayed()));
-            Console.WriteLine("===========Most Active Players Report============");
+            Console.WriteLine("===========Most Active Players ============");
             foreach (var player in Players)
             {
                 Console.WriteLine(
-                  $"{player.Username} - {player.GetTotalHoursPlayed():F2} hours");
+                  $"{count}. {player.Username} - {player.GetTotalHoursPlayed():F2} hours");
+                count++;
             }
             Console.WriteLine("=========== ===================== ============");
         }

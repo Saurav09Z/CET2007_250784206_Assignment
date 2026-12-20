@@ -18,9 +18,15 @@
             players[2].RecordStats(1, 10.5, 70);
             players[2].RecordStats(2, 20.0, 100);
 
-            var report = new MostActiveReport(players);
-            report.GenerateReport();
+            Console.WriteLine($"Alice's score for Game 1: {players[0].GetScoreByGame(1)}");
+            Console.WriteLine($"Alice's score for Game 2: {players[0].GetScoreByGame(2)}");
 
+            var report = new MostActiveReport(players);
+            var report2 = new TopScoreReport(players, 1);
+            var report3 = new TopScoreReport(players, 2);
+            report.GenerateReport();
+            report2.GenerateReport();
+            report3.GenerateReport();
         }
     }
 }
