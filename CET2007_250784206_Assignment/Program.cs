@@ -26,20 +26,21 @@ namespace CET2007_250784206_Assignment
                 Console.WriteLine("5. Update Gameplay Statistics");
                 Console.WriteLine("6. Search Players");
                 Console.WriteLine("7. Generate Most Active Players Report");
-                Console.WriteLine("8. Exit");
+                Console.WriteLine("8. Generate Top Score Report");
+                Console.WriteLine("9. Exit");
                 Console.Write("\nEnter your choice: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int choice))
                 {
-                    
+
                     Console.WriteLine("\n[Error] Please enter a valid number.");
                     PromptGoBack();
                     continue;
                 }
 
-                if (choice < 1 || choice > 8)
+                if (choice < 1 || choice > 9)
                 {
-                    Console.WriteLine("\n[Error] Please enter a valid choice (1-8).");
+                    Console.WriteLine("\n[Error] Please enter a valid choice (1-9).");
                     PromptGoBack();
                     continue;
                 }
@@ -104,6 +105,9 @@ namespace CET2007_250784206_Assignment
                         PromptGoBack();
                         break;
                     case 8:
+                        GenerateTopScoreReport(playerManager, gameLibary);
+                        break;
+                    case 9:
                         Console.WriteLine("Exiting...");
                         return;
 
@@ -112,6 +116,50 @@ namespace CET2007_250784206_Assignment
 
 
 
+        }
+
+        public static void GenerateTopScoreReport(PlayerManager playerManager, GameLibary gameLibary)
+        {
+            while (true)
+            {
+                try
+                {
+                    // Generate Top Score Report
+                    Console.WriteLine("========= Top Score Report for Game =========");
+                    foreach (var item in gameLibary.GetAllGames())
+                    {
+                        Console.WriteLine($"{item.GameId}. {item.Title}");
+                    }
+                    int selectedGameId = ReadInt("Enter Game ID to generate report (or 0 to cancel): ");
+                    if (selectedGameId == 0)
+                    {
+                        return;
+                    }
+                    if(selectedGameId < 1 || selectedGameId > gameLibary.GetAllGames().Count())
+                    {
+                        throw new ArgumentException("Invalid Game ID. Please enter a valid Game ID from the list.");
+                    }
+                    
+                    var topScoreReport = new TopScoreReport(playerManager.GetAllPlayers().ToList(), selectedGameId);
+                    topScoreReport.GenerateReport();
+                    Console.Write("\nPress any key to generate another report or '0' to exit: ");
+                    if (Console.ReadKey(true).KeyChar == '0')
+                    {
+                        return;
+                    }
+                    Console.Clear();
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[Caught Error] {ex.Message}");
+                    Console.Write("\nPress any key to continue or '0' to exit: ");
+                    if (Console.ReadKey(true).KeyChar == '0')
+                    {
+                        return;
+                    }
+                    Console.Clear();
+                }
+            }
         }
         public static void UpdateGameplayStats(PlayerManager playerManager)
         {
@@ -143,7 +191,7 @@ namespace CET2007_250784206_Assignment
 
                     player.DisplayAllStats();
 
-                   
+
 
                     Console.Write("Press any key to continue or '0' to exit: ");
                     if (Console.ReadKey(true).KeyChar == '0')
@@ -154,7 +202,7 @@ namespace CET2007_250784206_Assignment
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"[Caught Error] {ex.Message}");
+                    Console.WriteLine($"\n[Caught Error] {ex.Message}");
                     Console.Write("Press any key to continue or '0' to exit: ");
                     if (Console.ReadKey(true).KeyChar == '0')
                     {
@@ -192,7 +240,7 @@ namespace CET2007_250784206_Assignment
                     player.RecordStats(gameId, hours, score);
 
                     player.DisplayAllStats();
-                    
+
                     Console.Write("Press any key to continue or '0' to exit: ");
                     if (Console.ReadKey(true).KeyChar == '0')
                     {
@@ -230,11 +278,11 @@ namespace CET2007_250784206_Assignment
                     switch (choice)
                     {
                         case "1":
-                          SearchById(playerManager);
+                            SearchById(playerManager);
                             break;
-                            
+
                         case "2":
-                          SearchByUsername(playerManager);
+                            SearchByUsername(playerManager);
                             break;
                         case "0":
                             return;
@@ -262,7 +310,19 @@ namespace CET2007_250784206_Assignment
                     Console.WriteLine("========= Search by Username =========");
                     Console.Write("Enter Username: ");
                     string username = Console.ReadLine()?.Trim() ?? "";
-                    Player playerByUsername = playerManager.GetPlayerByUsername(username);
+                    Player? playerByUsername = playerManager.GetPlayerByUsername(username);
+                    if (playerByUsername == null)
+                    {
+                        Console.WriteLine($"\nNo player found with username '{username}'.");
+                        Console.Write("\nPress any key to continue or '0' to go back: ");
+                        if (Console.ReadKey(true).KeyChar == '0')
+                        {
+                            Console.Clear();
+                            return;
+                        }
+                        Console.Clear();
+                        continue;
+                    }
                     Console.WriteLine($"Found: {playerByUsername.ToString()}\n");
                     playerByUsername.DisplayAllStats();
                     Console.Write("\nPress any key to continue or '0' to go back: ");
@@ -295,7 +355,19 @@ namespace CET2007_250784206_Assignment
                 {
                     Console.WriteLine("========= Search by ID =========");
                     int playerId = ReadInt("Enter Player ID: ");
-                    Player playerById = playerManager.GetPlayerById(playerId);
+                    Player? playerById = playerManager.GetPlayerById(playerId);
+                    if (playerById == null)
+                    {
+                        Console.WriteLine($"\nPlayer not found for ID '{playerId}'.");
+                        Console.Write("\nPress any key to continue or '0' to go back: ");
+                        if (Console.ReadKey(true).KeyChar == '0')
+                        {
+                            Console.Clear();
+                            return;
+                        }
+                        Console.Clear();
+                        continue;
+                    }   
                     Console.WriteLine($"Found: {playerById.ToString()}\n");
                     playerById.DisplayAllStats();
                     Console.Write("\nPress any key to continue or '0' to go back: ");

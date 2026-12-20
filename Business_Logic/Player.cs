@@ -39,6 +39,22 @@ namespace Services
             //return playerStats.Sum(stats => stats.HoursPlayed);
         }
 
+        public int GetScoreByGame(int gameId)
+        {
+            int score = 0;
+            foreach (var stats in playerStats)
+            {
+                if (stats.GameId == gameId)
+                {
+                    score = stats.HighScore;
+                }
+
+            }
+            return score;
+        }           
+           
+        
+
         public void UpdateStats(int gameId, double hours, int score)
         {
             //PlayerStats stats = null;
