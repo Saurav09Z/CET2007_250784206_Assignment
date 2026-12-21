@@ -4,10 +4,16 @@ using System.Text;
 
 namespace Services
 {
+    /// <summary>
+    /// Manages the collection of games available in the application.
+    /// </summary>
     public class GameLibary
     {
         private List<Game> games;
 
+        /// <summary>
+        /// Initialises the game library with the available games.
+        /// </summary>
         public GameLibary()
         {
             games = new List<Game> {
@@ -17,7 +23,12 @@ namespace Services
                 
         }
 
-        public Game GetGameById(int gameId)
+        /// <summary>
+        /// Searches for a game using its unique game ID.
+        /// </summary>
+        /// <param name="gameId">The ID of the game to find.</param>
+        /// <returns>The matching Game object, or null if no game is found.</returns>
+        public Game? GetGameById(int gameId)
         {
             foreach (var game in games)
             {
@@ -28,17 +39,26 @@ namespace Services
             }
             return null;
         }
+
+        /// <summary>
+        /// Retrieves all games available in the library.
+        /// </summary>
+        /// <returns></returns>
         public IEnumerable<Game> GetAllGames()
         {
            return games;
         }
-        public void ListAllGames()
-        {
-            foreach (var game in games)
-            {
-                Console.WriteLine(game.ToString());
-            }
-        }
+
+        /// <summary>
+        /// Displays the details of all games in the library.
+        /// </summary>
+        //public void ListAllGames()
+        //{
+        //    foreach (var game in games)
+        //    {
+        //        Console.WriteLine(game.ToString());
+        //    }
+        //}
 
     }
 }

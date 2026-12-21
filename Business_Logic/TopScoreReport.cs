@@ -5,36 +5,62 @@ using Services.Abstract;
 
 namespace Services
 {
+    /// <summary>
+    /// Generates a leaderboard showing players ranked by their highest score
+    /// for a selected game.
+    /// </summary>
     public class TopScoreReport : Report
     {
-        public int GameId { get; set; }
-        public TopScoreReport(List<Player> players, int gameId) : base(players)
+
+        private readonly Game game;
+        public int GameId { get;  }
+
+        /// <summary>
+        /// Initialises the top score report for a specific game.
+        /// Retrieves the selected game from the game library.
+        /// </summary>
+        /// <param name="players">The collection of players to include in the report.</param>
+        /// <param name="gameId">The ID of the game for which the leaderboard is generated.</param>
+        /// <param name="gameLibrary">The library containing the available games.</param>
+        /// <exception cref="ArgumentException">Thrown when the specified game ID does not exist in the game library.</exception>
+        public TopScoreReport(IEnumerable<Player> players, int gameId, GameLibary gameLibrary) : base(players)
         {
-            GameId = gameId;   
+            Game? selectedGame = gameLibrary.GetGameById(gameId);
+
+            if (selectedGame == null)
+                throw new ArgumentException("Invalid Game ID.", nameof(gameId));
+
+            GameId = gameId;
+            game = selectedGame;
         }
+
+        /// <summary>
+        /// Generates and displays a leaderboard of players who have recorded
+        /// statistics for the selected game, ordered by their highest score.
+        /// </summary>
         public override void GenerateReport()
         {
-            bool noPlayersHaveGameStats = Players.All(p => !p.HasStatsForGame(GameId));
+            var sortedPlayers = Players.Where(p => p.HasStatsForGame(GameId)).OrderByDescending(p => p.GetScoreByGame(GameId)).ToList();
 
-            if (noPlayersHaveGameStats)
+            if (!sortedPlayers.Any())
             {
                 Console.WriteLine("\nNo players have statistics for the selected game.");
                 return;
             }
 
+            Console.WriteLine(
+                $"\n=========== Players Top Score for Game {game.Title} ============");
+
             int count = 1;
-            var libary = new GameLibary();
-            Players.Sort((p1, p2) => p2.GetScoreByGame(GameId).CompareTo(p1.GetScoreByGame(GameId)));
-            Console.WriteLine($"\n===========Players Top Score for Game {libary.GetGameById(GameId)?.Title} ============");
-            foreach (var player in Players)
+
+            foreach (var player in sortedPlayers)
             {
-                if (player.HasStatsForGame(GameId))
-                {
-                    Console.WriteLine(
-                      $"{count}. {player.Username} - {player.GetScoreByGame(GameId)} points");
-                    count++;
-                }
+                Console.WriteLine(
+                    $"{count}. {player.Username} - {player.GetScoreByGame(GameId)} points");
+
+                count++;
             }
+
             Console.WriteLine("=========== ===================== ============");
         }
     }
