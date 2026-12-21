@@ -7,7 +7,7 @@ namespace Services
     /// <summary>
     /// Stores and updates a player's gameplay statistics for a specific game.
     /// </summary>
-    internal class PlayerStats
+    public class PlayerStats
     {
         public int GameId { get; private set; }
         public double HoursPlayed { get; private set; }

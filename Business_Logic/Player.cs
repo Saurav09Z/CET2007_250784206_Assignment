@@ -13,8 +13,8 @@ namespace Services
     {
         public int PlayerId { get; private set; }
         public string Username { get; private set; }
-       
-        List<PlayerStats> playerStats = new List<PlayerStats>();
+
+        private readonly List<PlayerStats> playerStats = new List<PlayerStats>();
 
         /// <summary>
         /// Creates a new player with a unique ID and username.
@@ -155,6 +155,22 @@ namespace Services
             return $"PlayerId: {PlayerId}, Username: {Username}";
         }
 
+        public IReadOnlyList<PlayerStats> GetAllStats()
+        {
+            return playerStats.AsReadOnly();
+        }
+
+        public void LoadStats(PlayerStats stats)
+        {
+            if (stats == null)
+                throw new ArgumentNullException(nameof(stats));
+
+            if (HasStatsForGame(stats.GameId))
+                throw new InvalidOperationException(
+                    "Statistics already exist for this game.");
+
+            playerStats.Add(stats);
+        }
     }
 }   
 

@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Business_Logic\Services.csproj" />
+    <ProjectReference Include="..\Presistence\Presistence.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,8 @@
-﻿using System.Numerics;
-using System.Xml.Serialization;
+﻿using Presistence;
 using Services;
+using System.Numerics;
+using System.Text.Json;
+using System.Xml.Serialization;
 namespace CET2007_250784206_Assignment
 {
     internal class Program
@@ -10,6 +12,11 @@ namespace CET2007_250784206_Assignment
             // Create the player manager and game library used throughout the application.
             PlayerManager playerManager = new PlayerManager();
             GameLibary gameLibary = new GameLibary();
+            JsonDataStore dataStore = new JsonDataStore();
+
+            // Load previously saved players.
+            if (!LoadSavedPlayers(dataStore, playerManager))
+                return;
 
             while (true)
             {
@@ -95,6 +102,7 @@ namespace CET2007_250784206_Assignment
                         GenerateTopScoreReport(playerManager, gameLibary);
                         break;
                     case 9:
+                        SavePlayers(dataStore, playerManager);
                         Console.WriteLine("Exiting...");
                         return;
 
@@ -103,6 +111,55 @@ namespace CET2007_250784206_Assignment
 
 
 
+        }
+
+        private static bool LoadSavedPlayers(JsonDataStore dataStore,PlayerManager playerManager)
+        {
+            try
+            {
+                List<Player> loadedPlayers = dataStore.LoadPlayers();
+                playerManager.LoadPlayers(loadedPlayers);
+                return true;
+            }
+            catch (JsonException)
+            {
+                Console.WriteLine("Error: Saved player data is corrupted or invalid.");
+            }
+            catch (IOException)
+            {
+                Console.WriteLine("Error: Unable to read the player data file.");
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Console.WriteLine("Error: No permission to access the player data file.");
+            }
+            catch (ArgumentException)
+            {
+                Console.WriteLine("Error: Saved player data contains invalid values.");
+            }
+            catch (InvalidOperationException)
+            {
+                Console.WriteLine("Error: Saved player data contains duplicate records.");
+            }
+
+            return false;
+        }
+
+        private static void SavePlayers(JsonDataStore dataStore, PlayerManager playerManager)
+        {
+            try
+            {
+                dataStore.SavePlayers(playerManager.GetAllPlayers());
+                Console.WriteLine("Player data saved successfully.");
+            }
+            catch (IOException)
+            {
+                Console.WriteLine("Error: Unable to save player data.");
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Console.WriteLine("Error: No permission to save player data.");
+            }
         }
 
         private static void GenerateTopScoreReport(PlayerManager playerManager, GameLibary gameLibary)
@@ -583,7 +640,7 @@ namespace CET2007_250784206_Assignment
                 Console.Write("Enter username (or 0 to cancel): ");
                 string username = Console.ReadLine() ?? "";
 
-                Console.WriteLine($"Username: {username}");
+                
 
                 if (username.Trim() == "0")
                     return;
@@ -597,7 +654,7 @@ namespace CET2007_250784206_Assignment
                     try
                     {
                         Player newPlayer = playerManager.AddPlayer(username);
-                        Console.WriteLine($"Added: {newPlayer}");
+                        Console.WriteLine($"\nAdded: {newPlayer}");
                     }
                     catch (InvalidOperationException ex)
                     {
