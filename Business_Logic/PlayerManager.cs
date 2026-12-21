@@ -78,5 +78,43 @@ namespace Services
             return players.AsReadOnly();
         }
 
+        public void LoadPlayers(IEnumerable<Player> loadedPlayers)
+        {
+            if (loadedPlayers == null)
+                throw new ArgumentNullException(nameof(loadedPlayers));
+
+            List<Player> restoredPlayers = loadedPlayers.ToList();
+
+            // Check for null player entries.
+            if (restoredPlayers.Any(p => p == null))
+                throw new ArgumentException(
+                    "Loaded player collection cannot contain null entries.",
+                    nameof(loadedPlayers));
+
+            // Check for invalid player IDs.
+            if (restoredPlayers.Any(p => p.PlayerId <= 0))
+                throw new ArgumentException(
+                    "All player IDs must be greater than zero.",
+                    nameof(loadedPlayers));
+
+            // Check for duplicate player IDs.
+            if (restoredPlayers.Select(p => p.PlayerId).Distinct().Count()!= restoredPlayers.Count)
+                throw new InvalidOperationException(
+                    "Duplicate player IDs found in loaded data.");
+
+            // Check for duplicate usernames.
+            if (restoredPlayers.Select(p => p.Username.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != restoredPlayers.Count)
+                throw new InvalidOperationException(
+                    "Duplicate usernames found in loaded data.");
+
+            // Replace existing players only after validation succeeds.
+            players.Clear();
+            players.AddRange(restoredPlayers);
+
+            // Generate the next ID based on the highest existing ID.
+            nextPlayerId = players.Count == 0 ? 1: players.Max(p => p.PlayerId) + 1;
+
+        }
+
     }
 }
