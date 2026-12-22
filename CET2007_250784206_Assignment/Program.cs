@@ -3,19 +3,26 @@ using Services;
 using System.Numerics;
 using System.Text.Json;
 using System.Xml.Serialization;
+using Presistence.Interfaces;
 namespace CET2007_250784206_Assignment
 {
     internal class Program
     {
         static void Main(string[] args)
         {
+            //Create the JsonDatastore for loading and saving data, and Logger to log important
+            ILogger logger = Logger.GetInstance();
+            IDataStore dataStore = new JsonDataStore();
+
+            logger.LogInfo("Application started.");
+
             // Create the player manager and game library used throughout the application.
             PlayerManager playerManager = new PlayerManager();
             GameLibary gameLibary = new GameLibary();
-            JsonDataStore dataStore = new JsonDataStore();
+            
 
             // Load previously saved players.
-            if (!LoadSavedPlayers(dataStore, playerManager))
+            if (!LoadSavedPlayers(dataStore, playerManager,logger))
                 return;
 
             while (true)
@@ -60,7 +67,7 @@ namespace CET2007_250784206_Assignment
                 switch (choice)
                 {
                     case 1:
-                        AddPlayer(playerManager);
+                        AddPlayer(playerManager, logger);
                         break;
                     case 2:
                         // Display all games available in the game library.
@@ -69,7 +76,7 @@ namespace CET2007_250784206_Assignment
                         {
                             Console.WriteLine(game);
                         }
-
+                        logger.LogInfo("Displayed all games in the game library.");
                         PromptGoBack();
                         break;
                     case 3:
@@ -79,31 +86,33 @@ namespace CET2007_250784206_Assignment
                         {
                             Console.WriteLine(player);
                         }
-
+                        logger.LogInfo("Displayed all registered players.");
                         PromptGoBack();
                         break;
                     case 4:
-                        RecordGameplayStats(playerManager);
+                        RecordGameplayStats(playerManager, logger);
                         break;
                     case 5:
-                        UpdateGameplayStats(playerManager);
+                        UpdateGameplayStats(playerManager, logger);
                         break;
                     case 6:
-                        SearchPlayers(playerManager);
+                        SearchPlayers(playerManager, logger);
                         break;
                     case 7:
                         // Generate a report ranking players by total gameplay hours.
                         var report = new MostActiveReport(playerManager.GetAllPlayers());
                         report.GenerateReport();
+                        logger.LogInfo("Most active players report generated.");
                         PromptGoBack();
                         break;
                     case 8:
                         // Allow the user to select a game and generate its top score report.
-                        GenerateTopScoreReport(playerManager, gameLibary);
+                        GenerateTopScoreReport(playerManager, gameLibary, logger);
                         break;
                     case 9:
-                        SavePlayers(dataStore, playerManager);
-                        Console.WriteLine("Exiting...");
+                        SavePlayers(dataStore, playerManager, logger);
+                        Console.WriteLine("Thank you for using the Player Stats Manager. Goodbye!");
+                        logger.LogInfo("Application closed successfully.");
                         return;
 
                 }
@@ -113,56 +122,82 @@ namespace CET2007_250784206_Assignment
 
         }
 
-        private static bool LoadSavedPlayers(JsonDataStore dataStore,PlayerManager playerManager)
+        private static bool LoadSavedPlayers(IDataStore dataStore,PlayerManager playerManager,ILogger logger)
         {
             try
             {
                 List<Player> loadedPlayers = dataStore.LoadPlayers();
-                playerManager.LoadPlayers(loadedPlayers);
+                playerManager.RestorePlayers(loadedPlayers);
+                if (loadedPlayers.Count == 0)
+                {
+                    logger.LogInfo("Player collection initialised with no existing players.");
+                }
+                else
+                {
+                    logger.LogInfo("Player data loaded successfully.");
+                }
                 return true;
             }
-            catch (JsonException)
+            catch (JsonException ex)
             {
                 Console.WriteLine("Error: Saved player data is corrupted or invalid.");
+                logger.LogError($"Failed to load player data. Invalid or corrupted JSON: {ex.Message}");
             }
-            catch (IOException)
+            catch (IOException ex)
             {
                 Console.WriteLine("Error: Unable to read the player data file.");
+                logger.LogError($"Failed to read the player data file: {ex.Message}");
             }
-            catch (UnauthorizedAccessException)
+            catch (UnauthorizedAccessException ex)
             {
                 Console.WriteLine("Error: No permission to access the player data file.");
+                logger.LogError($"Access denied when reading the player data file: {ex.Message}");
             }
-            catch (ArgumentException)
+            catch (ArgumentException ex)
             {
                 Console.WriteLine("Error: Saved player data contains invalid values.");
+                logger.LogError($"Failed to restore players. Saved data contains invalid values: {ex.Message}");
             }
-            catch (InvalidOperationException)
+            catch (InvalidOperationException ex)
             {
                 Console.WriteLine("Error: Saved player data contains duplicate records.");
+                logger.LogError($"Failed to restore players. Saved data contains duplicate records: {ex.Message}");
             }
 
             return false;
         }
 
-        private static void SavePlayers(JsonDataStore dataStore, PlayerManager playerManager)
+        private static void SavePlayers(IDataStore dataStore, PlayerManager playerManager, ILogger logger)
         {
             try
             {
                 dataStore.SavePlayers(playerManager.GetAllPlayers());
                 Console.WriteLine("Player data saved successfully.");
+                logger.LogInfo("Player data saved successfully.");
             }
-            catch (IOException)
-            {
-                Console.WriteLine("Error: Unable to save player data.");
-            }
-            catch (UnauthorizedAccessException)
+            catch (UnauthorizedAccessException ex)
             {
                 Console.WriteLine("Error: No permission to save player data.");
+                logger.LogError($"Access denied when saving player data: {ex.Message}");
+            }
+            catch (IOException ex)
+            {
+                Console.WriteLine("Error: Unable to save player data.");
+                logger.LogError($"Failed to save player data: {ex.Message}");
+            }
+            catch (JsonException ex)
+            {
+                Console.WriteLine("Error: Unable to convert player data into JSON.");
+                logger.LogError($"Failed to serialize player data: {ex.Message}");
+            }
+            catch (ArgumentException ex)
+            {
+                Console.WriteLine("Error: Player data contains invalid values.");
+                logger.LogError($"Invalid player data supplied for saving: {ex.Message}");
             }
         }
 
-        private static void GenerateTopScoreReport(PlayerManager playerManager, GameLibary gameLibary)
+        private static void GenerateTopScoreReport(PlayerManager playerManager, GameLibary gameLibary, ILogger logger)
         {
             while (true)
             {
@@ -211,12 +246,14 @@ namespace CET2007_250784206_Assignment
 
                 topScoreReport.GenerateReport();
 
+                logger.LogInfo($"Top score report generated for game {gameLibary.GetAllGames().FirstOrDefault(g => g.GameId == selectedGameId)?.Title}.");
+
                 //Wait for user
                 if (WaitForUser())
                     return;
             }
         }
-        public static void UpdateGameplayStats(PlayerManager playerManager)
+        public static void UpdateGameplayStats(PlayerManager playerManager, ILogger logger)
         {
             while (true)
             {
@@ -300,20 +337,22 @@ namespace CET2007_250784206_Assignment
 
                 if (newHighScore)
                 {
-                    Console.WriteLine("\nGameplay statistics updated successfully. New high score achieved!");
+                    Console.WriteLine("\nGameplay statistics updated successfully. New personal high score achieved!");
+                    
                 }
                 else
                 {
-                    Console.WriteLine("\nGameplay statistics updated successfully, but no new high score.");
+                    Console.WriteLine("\nGameplay statistics updated successfully, but personal high score not beaten.");
                 }
 
                 player.DisplayAllStats();
+                logger.LogInfo($"Gameplay updated for player ID {playerId}, game ID {gameId}.");
 
                 if (WaitForUser())
                     return;
             }
         }
-        public static void RecordGameplayStats(PlayerManager playerManager)
+        public static void RecordGameplayStats(PlayerManager playerManager,ILogger logger)
         {
             while (true)
             {
@@ -391,6 +430,9 @@ namespace CET2007_250784206_Assignment
 
                     Console.WriteLine("\nGameplay statistics recorded successfully.");
                     player.DisplayAllStats();
+
+                    logger.LogInfo($"Gameplay recorded for player ID {playerId}, game ID {gameId}.");
+                    
                 }
                 catch (InvalidOperationException ex)
                 {
@@ -403,7 +445,7 @@ namespace CET2007_250784206_Assignment
 
         }
 
-        public static void SearchPlayers(PlayerManager playerManager)
+        public static void SearchPlayers(PlayerManager playerManager,ILogger logger)
         {
             while (true)
             {
@@ -421,12 +463,12 @@ namespace CET2007_250784206_Assignment
                 {
                     case "1":
                         Console.Clear();
-                        SearchById(playerManager);
+                        SearchById(playerManager, logger);
                         break;
 
                     case "2":
                         Console.Clear();
-                        SearchByUsername(playerManager);
+                        SearchByUsername(playerManager, logger);
                         break;
 
                     case "0":
@@ -442,7 +484,7 @@ namespace CET2007_250784206_Assignment
             }
         }
 
-        public static void SearchByUsername(PlayerManager playerManager)
+        public static void SearchByUsername(PlayerManager playerManager, ILogger logger)
         {
             while (true)
             {
@@ -468,7 +510,7 @@ namespace CET2007_250784206_Assignment
                 if (player == null)
                 {
                     Console.WriteLine($"\nNo player found with username '{username}'.\n");
-
+                    logger.LogInfo($"Player search unsuccessful. Username: {username}.");
                     if (WaitForUser())
                         return;
 
@@ -477,7 +519,7 @@ namespace CET2007_250784206_Assignment
 
                 // Display search result
                 Console.WriteLine($"\nPlayer found: {player}");
-
+                logger.LogInfo($"Player search successful. Username: {username}.");
                 player.DisplayAllStats();
 
                 // Wait for user
@@ -486,7 +528,7 @@ namespace CET2007_250784206_Assignment
             }
         }
 
-        public static void SearchById(PlayerManager playerManager)
+        public static void SearchById(PlayerManager playerManager,ILogger logger)
         {
             while (true)
             {
@@ -511,7 +553,7 @@ namespace CET2007_250784206_Assignment
                 if (player == null)
                 {
                     Console.WriteLine($"\nPlayer not found for ID '{playerId}'.\n");
-
+                    logger.LogInfo($"Player search unsuccessful. Player ID: {playerId}.");
                     if (WaitForUser())
                         return;
 
@@ -520,7 +562,7 @@ namespace CET2007_250784206_Assignment
 
                 // Display search result
                 Console.WriteLine($"\nPlayer found: {player}");
-
+                logger.LogInfo($"Player search successful. Player ID: {playerId}.");
                 // Display the player's statistics
                 player.DisplayAllStats();
 
@@ -631,7 +673,7 @@ namespace CET2007_250784206_Assignment
             Console.SetCursorPosition(0, line);
         }
 
-        private static void AddPlayer(PlayerManager playerManager)
+        private static void AddPlayer(PlayerManager playerManager,ILogger logger)
         {
             while (true)
             {
@@ -655,6 +697,7 @@ namespace CET2007_250784206_Assignment
                     {
                         Player newPlayer = playerManager.AddPlayer(username);
                         Console.WriteLine($"\nAdded: {newPlayer}");
+                        logger.LogInfo($"Player added: {newPlayer.Username} (ID: {newPlayer.PlayerId})");
                     }
                     catch (InvalidOperationException ex)
                     {

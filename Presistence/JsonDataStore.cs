@@ -27,6 +27,14 @@ namespace Presistence
 
             foreach (var playerDto in loadedPlayers)
             {
+                // Check for null player entries.
+                if (playerDto == null)
+                    throw new JsonException("Player data contains a null entry.");
+
+                // Check for null gameplay statistics collection.
+                if (playerDto.PlayerStats == null)
+                    throw new JsonException("Player statistics collection cannot be null.");
+
                 // Reconstruct the Player object.
                 var player = new Player(
                     playerDto.PlayerId,
@@ -35,6 +43,10 @@ namespace Presistence
                 // Reconstruct the player's gameplay statistics.
                 foreach (var statsDto in playerDto.PlayerStats)
                 {
+                    // Check for null statistics entries.
+                    if (statsDto == null)
+                        throw new JsonException("Player statistics contain a null entry.");
+
                     var stats = new PlayerStats(
                         statsDto.GameId,
                         statsDto.HoursPlayed,
@@ -53,6 +65,7 @@ namespace Presistence
 
         public void SavePlayers(IEnumerable<Player> players)
         {
+            // Check that the player collection is not null.
             if (players == null)
                 throw new ArgumentNullException(nameof(players));
 
@@ -60,27 +73,53 @@ namespace Presistence
 
             foreach (var existingPlayer in players)
             {
-                var player = new PlayerDto();
-                player.PlayerId = existingPlayer.PlayerId;
-                player.Username = existingPlayer.Username;
+                // Check for null player entries.
+                if (existingPlayer == null)
+                    throw new ArgumentException(
+                        "Player collection cannot contain null entries.",
+                        nameof(players));
+
+                // Create a DTO and copy the player's basic information.
+                var player = new PlayerDto
+                {
+                    PlayerId = existingPlayer.PlayerId,
+                    Username = existingPlayer.Username
+                };
+                
+
+                // Convert the player's gameplay statistics into DTOs.
                 foreach (var existingStats in existingPlayer.GetAllStats())
                 {
+                    // Check for null statistics entries.
+                    if (existingStats == null)
+                        throw new ArgumentException(
+                            "Player statistics cannot contain null entries.",
+                            nameof(players));
+
                     var stats = new PlayerStatsDto
                     {
                         GameId = existingStats.GameId,
                         HoursPlayed = existingStats.HoursPlayed,
                         HighScore = existingStats.HighScore
                     };
+
                     player.PlayerStats.Add(stats);
                 }
+
+                // Add the converted player to the collection.
                 playersToSave.Add(player);
             }
+
+            // Configure JSON formatting to make the file readable.
             var options = new JsonSerializerOptions {WriteIndented = true};
 
+            // Serialize the player DTO collection into JSON.
             string json = JsonSerializer.Serialize(playersToSave, options);
 
+            // Ensure the directory exists before saving.
             Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
 
+            // Write the JSON data to the file.
             File.WriteAllText(filePath, json);
         }
     }

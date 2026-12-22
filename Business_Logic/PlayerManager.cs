@@ -78,7 +78,7 @@ namespace Services
             return players.AsReadOnly();
         }
 
-        public void LoadPlayers(IEnumerable<Player> loadedPlayers)
+        public void RestorePlayers(IEnumerable<Player> loadedPlayers)
         {
             if (loadedPlayers == null)
                 throw new ArgumentNullException(nameof(loadedPlayers));

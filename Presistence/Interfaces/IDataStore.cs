@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Presistence.Interfaces
 {
-    internal interface IDataStore
+    public interface IDataStore
     {
         void SavePlayers(IEnumerable<Player> players);
 
