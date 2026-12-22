@@ -1,0 +1,42 @@
+﻿using Services.Interfaces;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Services
+{
+    public class ReportFactory
+    {
+        public IReport CreateReport( ReportType reportType, IEnumerable<Player> players, int? gameId = null, GameLibary? gameLibrary = null)
+        {
+            if (players == null)
+                throw new ArgumentNullException(nameof(players));
+
+            switch (reportType)
+            {
+                case ReportType.MostActive:
+                    return new MostActiveReport(players);
+
+                case ReportType.TopScore:
+
+                    if (!gameId.HasValue)
+                        throw new ArgumentException(
+                            "Game ID is required for the top score report.",
+                            nameof(gameId));
+
+                    if (gameLibrary == null)
+                        throw new ArgumentNullException(nameof(gameLibrary));
+
+                    return new TopScoreReport(
+                        players,
+                        gameId.Value,
+                        gameLibrary);
+
+                default:
+                    throw new ArgumentOutOfRangeException(
+                        nameof(reportType),
+                        "Invalid report type.");
+            }
+        }
+    }
+}

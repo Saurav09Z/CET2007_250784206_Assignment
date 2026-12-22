@@ -1,9 +1,10 @@
-﻿using Presistence.Interfaces;
+﻿using CET2007_250784206_Assignment.Helpers;
+using Presistence.Interfaces;
 using Services;
+using Services.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using CET2007_250784206_Assignment.Helpers;
 
 namespace CET2007_250784206_Assignment
 {
@@ -12,12 +13,14 @@ namespace CET2007_250784206_Assignment
         private readonly PlayerManager playerManager;
         private readonly GameLibary gameLibary;
         private readonly ILogger logger;
+        private readonly ReportFactory reportFactory;
 
         public ConsoleUI(PlayerManager playerManager, GameLibary gameLibary, ILogger logger)
         {
             this.playerManager = playerManager ?? throw new ArgumentNullException(nameof(playerManager));
             this.gameLibary = gameLibary ?? throw new ArgumentNullException(nameof(gameLibary));
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            this.reportFactory = new ReportFactory();
         }
 
         public void Start()
@@ -83,7 +86,7 @@ namespace CET2007_250784206_Assignment
                         break;
                     case 7:
                         // Generate a report ranking players by total gameplay hours.
-                        var report = new MostActiveReport(playerManager.GetAllPlayers());
+                        IReport report = reportFactory.CreateReport(ReportType.MostActive, playerManager.GetAllPlayers());
                         report.GenerateReport();
                         logger.LogInfo("Most active players report generated.");
                         ConsoleHelper.PromptGoBack();
@@ -522,12 +525,9 @@ namespace CET2007_250784206_Assignment
                 }
 
                 //Generate report
-                var topScoreReport = new TopScoreReport(
-                    playerManager.GetAllPlayers(),
-                    selectedGameId,
-                    gameLibary);
+                IReport report = reportFactory.CreateReport( ReportType.TopScore, playerManager.GetAllPlayers(),selectedGameId, gameLibary);
 
-                topScoreReport.GenerateReport();
+                report.GenerateReport();
 
                 logger.LogInfo($"Top score report generated for game {gameLibary.GetAllGames().FirstOrDefault(g => g.GameId == selectedGameId)?.Title}.");
 
