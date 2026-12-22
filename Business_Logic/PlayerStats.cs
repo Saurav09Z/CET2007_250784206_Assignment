@@ -50,8 +50,9 @@ namespace Services
         /// </exception>
         public bool RecordGameplay(double hours, int score)
         {
-            if (hours <= 0)
-                throw new ArgumentOutOfRangeException(nameof(hours), "Gameplay hours must be greater than zero.");
+            if (!double.IsFinite(hours) || hours <= 0)
+                throw new ArgumentOutOfRangeException(
+                    nameof(hours), "Gameplay hours must be a finite number greater than zero.");
 
             if (score < 0)
                 throw new ArgumentOutOfRangeException(nameof(score), "Score cannot be negative.");
