@@ -1,10 +1,10 @@
-﻿using Presistence;
-using Services;
-using System.Numerics;
+﻿using System.Numerics;
 using System.Text.Json;
 using System.Xml.Serialization;
-using Presistence.Interfaces;
-namespace CET2007_250784206_Assignment
+using GameLibrary.Persistence.Interfaces;
+using GameLibrary.Persistence;
+using GameLibrary.Services;
+namespace GameLibrary.Presentation
 {
     internal class Program
     {

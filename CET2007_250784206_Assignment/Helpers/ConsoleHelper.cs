@@ -1,9 +1,9 @@
-﻿using Services;
+﻿using GameLibrary.Services;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace CET2007_250784206_Assignment.Helpers
+namespace GameLibrary.Presentation.Helpers
 {
     internal static class ConsoleHelper
     {

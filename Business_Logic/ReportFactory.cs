@@ -1,9 +1,10 @@
-﻿using Services.Interfaces;
+﻿using GameLibrary.Services.Interfaces;
+using GameLibrary.Services;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Services
+namespace GameLibrary.Services
 {
     public class ReportFactory
     {

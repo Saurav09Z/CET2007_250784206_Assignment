@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Services
+namespace GameLibrary.Services
 {
     /// <summary>
     /// Represents a game available in the game library.

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Presistence.DTOs
+namespace GameLibrary.Persistence.DTOs
 {
     internal class PlayerStatsDto
     {

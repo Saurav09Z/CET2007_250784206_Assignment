@@ -4,7 +4,7 @@ using System.Data;
 using System.Runtime.InteropServices.Marshalling;
 using System.Text;
 
-namespace Services
+namespace GameLibrary.Services
 {
     /// <summary>
     /// Represents a player and manages their individual gameplay statistics across different games.

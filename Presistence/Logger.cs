@@ -1,9 +1,9 @@
-﻿using Presistence.Interfaces;
+﻿using GameLibrary.Persistence.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Presistence
+namespace GameLibrary.Persistence
 {
     public class Logger : ILogger
     {

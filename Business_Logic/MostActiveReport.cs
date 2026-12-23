@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using Services.Abstract;
+using GameLibrary.Services.Abstract;
 
-namespace Services
+namespace GameLibrary.Services
 {
     /// <summary>
     /// Generates a report ranking players by their total gameplay hours
