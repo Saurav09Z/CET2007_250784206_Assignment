@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Services;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -106,6 +107,61 @@ namespace CET2007_250784206_Assignment.Helpers
             return shouldExit;
         }
 
-        
+        /// <summary>
+        /// Displays the player's gameplay statistics for all recorded games.
+        /// </summary>
+        /// <param name="player"></param>
+        public static void DisplayPlayerStats(Player player)
+        {
+            Console.WriteLine($"\nStats for Player: {player.Username} (ID: {player.PlayerId})");
+
+            var statsList = player.GetAllStats();
+
+            if (!statsList.Any())
+            {
+                Console.WriteLine("No stats available.");
+            }
+            else
+            {
+                foreach (var stats in statsList)
+                {
+                    Console.WriteLine(stats);
+                }
+            }
+
+            Console.WriteLine();
+        }
+
+        /// <summary>
+        /// Displays a generated report showing either players' total gameplay hours
+        /// or their high scores for a selected game.
+        /// </summary>
+        /// <param name="players">The players included in the report.</param>
+        /// <param name="reportTitle">The title displayed above the report.</param>
+        /// <param name="gameId">The optional game ID used to display high scores.</param>
+        public static void DisplayReport(IEnumerable<Player> players, string reportTitle, int? gameId = null)
+        {
+            Console.WriteLine($"\n=========== {reportTitle} ===========");
+
+            int count = 1;
+
+            foreach (var player in players)
+            {
+                if (gameId.HasValue)
+                {
+                    Console.WriteLine(
+                        $"{count}. {player.Username} - {player.GetScoreByGame(gameId.Value)}");
+                }
+                else
+                {
+                    Console.WriteLine(
+                        $"{count}. {player.Username} - {player.GetTotalHoursPlayed():F2} hours");
+                }
+
+                count++;
+            }
+
+            Console.WriteLine("==========================================");
+        }
     }
 }

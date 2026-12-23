@@ -72,7 +72,7 @@ namespace Services
             }
             return totalHours;
 
-            //return playerStats.Sum(stats => stats.HoursPlayed);
+            
         }
 
         /// <summary>
@@ -113,26 +113,6 @@ namespace Services
 
             newHighScore = stats.RecordGameplay(hours, score);
             return true;
-        }
-
-        /// <summary>
-        /// Displays the player's gameplay statistics for all recorded games.
-        /// </summary>
-        public void DisplayAllStats()
-        {
-            Console.WriteLine($"\nStats for Player: {Username} (ID: {PlayerId})");
-            if (playerStats.Count == 0)
-            {
-                Console.WriteLine("No stats available.");
-            }
-            else
-            {
-                foreach (var stats in playerStats)
-                {
-                    Console.WriteLine(stats.ToString());
-                }
-            }
-            Console.WriteLine(); // Add an empty line for better readability
         }
 
 

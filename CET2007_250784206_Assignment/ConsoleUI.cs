@@ -11,14 +11,14 @@ namespace CET2007_250784206_Assignment
     internal class ConsoleUI
     {
         private readonly PlayerManager playerManager;
-        private readonly GameLibary gameLibary;
+        private readonly GameLibary _gameLibary;
         private readonly ILogger logger;
         private readonly ReportFactory reportFactory;
 
         public ConsoleUI(PlayerManager playerManager, GameLibary gameLibary, ILogger logger)
         {
             this.playerManager = playerManager ?? throw new ArgumentNullException(nameof(playerManager));
-            this.gameLibary = gameLibary ?? throw new ArgumentNullException(nameof(gameLibary));
+            this._gameLibary = gameLibary ?? throw new ArgumentNullException(nameof(gameLibary));
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this.reportFactory = new ReportFactory();
         }
@@ -58,7 +58,7 @@ namespace CET2007_250784206_Assignment
                     case 2:
                         // Display all games available in the game library.
                         Console.WriteLine("========= All games =========");
-                        foreach (var game in gameLibary.GetAllGames())
+                        foreach (var game in _gameLibary.GetAllGames())
                         {
                             Console.WriteLine(game);
                         }
@@ -87,7 +87,16 @@ namespace CET2007_250784206_Assignment
                     case 7:
                         // Generate a report ranking players by total gameplay hours.
                         IReport report = reportFactory.CreateReport(ReportType.MostActive, playerManager.GetAllPlayers());
-                        report.GenerateReport();
+
+                        var sortedPlayers = report.GenerateReport();
+                        if (!sortedPlayers.Any())
+                        {
+                            Console.WriteLine("No players are registered.");
+                            return;
+                        }
+
+                        ConsoleHelper.DisplayReport(sortedPlayers, "Most Active Players"); 
+
                         logger.LogInfo("Most active players report generated.");
                         ConsoleHelper.PromptGoBack();
                         break;
@@ -97,7 +106,7 @@ namespace CET2007_250784206_Assignment
                         break;
                     case 9:
                         Console.WriteLine("Thank you for using the Player Stats Manager. Goodbye!");
-                        
+
                         return;
 
                 }
@@ -240,7 +249,7 @@ namespace CET2007_250784206_Assignment
                     player.RecordStats(gameId, hours, score);
 
                     Console.WriteLine("\nGameplay statistics recorded successfully.");
-                    player.DisplayAllStats();
+                    ConsoleHelper.DisplayPlayerStats(player);
 
                     logger.LogInfo($"Gameplay recorded for player ID {playerId}, game ID {gameId}.");
 
@@ -348,7 +357,7 @@ namespace CET2007_250784206_Assignment
                     Console.WriteLine("\nGameplay statistics updated successfully, but personal high score not beaten.");
                 }
 
-                player.DisplayAllStats();
+                ConsoleHelper.DisplayPlayerStats(player);
                 logger.LogInfo($"Gameplay updated for player ID {playerId}, game ID {gameId}.");
 
                 if (ConsoleHelper.WaitForUser())
@@ -431,7 +440,7 @@ namespace CET2007_250784206_Assignment
                 // Display search result
                 Console.WriteLine($"\nPlayer found: {player}");
                 logger.LogInfo($"Player search successful. Username: {username}.");
-                player.DisplayAllStats();
+                ConsoleHelper.DisplayPlayerStats(player);
 
                 // Wait for user
                 if (ConsoleHelper.WaitForUser())
@@ -475,7 +484,8 @@ namespace CET2007_250784206_Assignment
                 Console.WriteLine($"\nPlayer found: {player}");
                 logger.LogInfo($"Player search successful. Player ID: {playerId}.");
                 // Display the player's statistics
-                player.DisplayAllStats();
+
+                ConsoleHelper.DisplayPlayerStats(player);
 
                 // Wait for user
                 if (ConsoleHelper.WaitForUser())
@@ -500,7 +510,7 @@ namespace CET2007_250784206_Assignment
                 }
 
                 // Display available games
-                foreach (var game in gameLibary.GetAllGames())
+                foreach (var game in _gameLibary.GetAllGames())
                 {
                     Console.WriteLine($"{game.GameId}. {game.Title}");
                 }
@@ -512,7 +522,7 @@ namespace CET2007_250784206_Assignment
                     return;
 
                 //Validate Game ID
-                Game? selectedGame = gameLibary.GetGameById(selectedGameId);
+                Game? selectedGame = _gameLibary.GetGameById(selectedGameId);
 
                 if (selectedGame == null)
                 {
@@ -525,17 +535,30 @@ namespace CET2007_250784206_Assignment
                 }
 
                 //Generate report
-                IReport report = reportFactory.CreateReport( ReportType.TopScore, playerManager.GetAllPlayers(),selectedGameId, gameLibary);
+                IReport report = reportFactory.CreateReport(ReportType.TopScore, playerManager.GetAllPlayers(), selectedGameId, _gameLibary);
 
-                report.GenerateReport();
+                var sortedPlayers = report.GenerateReport();
 
-                logger.LogInfo($"Top score report generated for game {gameLibary.GetAllGames().FirstOrDefault(g => g.GameId == selectedGameId)?.Title}.");
+                if (!sortedPlayers.Any())
+                {
+                    Console.WriteLine("No players have recorded statistics for this game.");
+                    return;
+                }
+
+                ConsoleHelper.DisplayReport(
+                           sortedPlayers,
+                           $"Top High Scores for Game: {selectedGame.Title}",
+                           selectedGameId);
+
+                logger.LogInfo($"Top score report generated for game {selectedGame.Title}.");
 
                 //Wait for user
                 if (ConsoleHelper.WaitForUser())
                     return;
             }
         }
+
+
 
 
     }
