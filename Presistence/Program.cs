@@ -1,4 +1,4 @@
-﻿namespace Presistence
+﻿namespace GameLibrary.Persistence
 {
     internal class Program
     {

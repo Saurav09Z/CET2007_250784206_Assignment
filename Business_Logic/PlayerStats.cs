@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Services
+namespace GameLibrary.Services
 {
     /// <summary>
     /// Stores and updates a player's gameplay statistics for a specific game.

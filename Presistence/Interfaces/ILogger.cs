@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Presistence.Interfaces
+namespace GameLibrary.Persistence.Interfaces
 {
     public interface ILogger
     {

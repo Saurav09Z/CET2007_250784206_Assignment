@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Services.Interfaces
+namespace GameLibrary.Services.Interfaces
 {
     public interface IReport
     {

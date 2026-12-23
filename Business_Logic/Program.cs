@@ -1,4 +1,4 @@
-﻿namespace Services
+﻿namespace GameLibrary.Services
 {
     internal class Program
     {

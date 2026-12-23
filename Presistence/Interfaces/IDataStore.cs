@@ -1,10 +1,10 @@
-﻿using Services;
+﻿using GameLibrary.Services;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Text;
 
-namespace Presistence.Interfaces
+namespace GameLibrary.Persistence.Interfaces
 {
     public interface IDataStore
     {

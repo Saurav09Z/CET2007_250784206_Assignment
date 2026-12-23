@@ -8,8 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Business_Logic\Services.csproj" />
-    <ProjectReference Include="..\Presistence\Presistence.csproj" />
+    <ProjectReference Include="..\Business_Logic\GameLibrary.Services.csproj" />
+    <ProjectReference Include="..\Presistence\GameLibrary.Persistence.csproj" />
   </ItemGroup>
 
 </Project>

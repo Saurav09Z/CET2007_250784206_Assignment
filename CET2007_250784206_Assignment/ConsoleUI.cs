@@ -1,12 +1,12 @@
-﻿using CET2007_250784206_Assignment.Helpers;
-using Presistence.Interfaces;
-using Services;
-using Services.Interfaces;
+﻿using GameLibrary.Persistence.Interfaces;
+using GameLibrary.Presentation.Helpers;
+using GameLibrary.Services;
+using GameLibrary.Services.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace CET2007_250784206_Assignment
+namespace GameLibrary.Presentation
 {
     internal class ConsoleUI
     {

@@ -1,9 +1,10 @@
-﻿using Services.Interfaces;
+﻿using GameLibrary.Services;
+using GameLibrary.Services.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Services.Abstract
+namespace GameLibrary.Services.Abstract
 {
     /// <summary>
     /// Provides a base class for different player reports.

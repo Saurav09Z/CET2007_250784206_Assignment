@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Services
+namespace GameLibrary.Services
 {
     /// <summary>
     /// Manages the collection of players, including registering new players

@@ -1,12 +1,12 @@
-﻿using Presistence.DTOs;
-using Presistence.Interfaces;
-using Services;
+﻿using GameLibrary.Persistence.DTOs;
+using GameLibrary.Persistence.Interfaces;
+using GameLibrary.Services;
 using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
 
-namespace Presistence
+namespace GameLibrary.Persistence
 {
     public class JsonDataStore : IDataStore
     {
