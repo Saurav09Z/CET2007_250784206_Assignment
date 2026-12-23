@@ -1,5 +1,6 @@
 <Solution>
-  <Project Path="GameLibrary.Services/GameLibrary.Services.csproj" Id="244223eb-0caa-4c42-8c86-19ad1de31ad0" />
-  <Project Path="GameLibrary.Presentation/GameLibrary.Presentation.csproj" />
   <Project Path="GameLibrary.Persistence/GameLibrary.Persistence.csproj" Id="2796c329-dd94-495a-bcf3-42c598cc5fa2" />
+  <Project Path="GameLibrary.Presentation/GameLibrary.Presentation.csproj" />
+  <Project Path="GameLibrary.Services/GameLibrary.Services.csproj" Id="244223eb-0caa-4c42-8c86-19ad1de31ad0" />
+  <Project Path="GameLibrary.Tests/GameLibrary.Tests.csproj" Id="aae3c537-fa26-4b88-9117-cb0de0c47f07" />
 </Solution>

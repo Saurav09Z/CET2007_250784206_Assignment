@@ -11,7 +11,14 @@ namespace GameLibrary.Persistence
     public class JsonDataStore : IDataStore
     {
 
-        private readonly string filePath = Path.Combine(AppContext.BaseDirectory, "Data", "players.json");
+        //private readonly string filePath = Path.Combine(AppContext.BaseDirectory, "Data", "players.json");
+
+        private readonly string filePath;
+
+        public JsonDataStore(string? filePath = null)
+        {
+            this.filePath = filePath ?? Path.Combine(AppContext.BaseDirectory, "Data", "players.json");
+        }
 
 
         public List<Player> LoadPlayers()
