@@ -42,30 +42,80 @@ namespace Services
         }
 
         /// <summary>
-        /// Searches for a player using their unique player ID.
+        /// Searches for a player by their unique player ID using linear search.
         /// </summary>
         /// <param name="playerId">The ID of the player to find.</param>
         /// <returns>The matching Player object, or null if no player is found.</returns>
         public Player? GetPlayerById(int playerId)
         {
-            return players.FirstOrDefault(p => p.PlayerId == playerId);
+            if (playerId <= 0)
+                throw new ArgumentOutOfRangeException( nameof(playerId), "Player ID must be greater than zero.");
+
+            // Search through the player collection for a matching ID.
+            foreach (var player in players)
+            {
+                if (playerId == player.PlayerId)
+                {
+                    return player;
+                }
+            }
+
+            // Return null if no matching player is found.
+            return null;
+            
         }
 
         /// <summary>
-        /// Searches for a player using their username.
+        /// Searches for a player by username using binary search.
+        /// A sorted copy of the player collection is created before searching.
         /// The search is case-insensitive.
         /// </summary>
         /// <param name="username">The username of the player to find.</param>
         /// <returns>The matching Player object, or null if no player is found.</returns>
         public Player? GetPlayerByUsername(string username)
         {
+            // Validate the username input.
             if (string.IsNullOrWhiteSpace(username))
                 return null;
 
-            string cleanName = username.Trim();
+            string cleanUsername = username.Trim();
 
-            return players.FirstOrDefault(p =>
-                p.Username.Equals(cleanName, StringComparison.OrdinalIgnoreCase));
+            // Create a sorted copy of players by username for binary search.
+            List<Player> sortedPlayers = players.OrderBy(p => p.Username, StringComparer.OrdinalIgnoreCase).ToList();
+
+            // Set the initial search boundaries.
+            int low = 0;
+            int high = sortedPlayers.Count - 1;
+
+            // Perform binary search on the sorted player list.
+            while (low <= high)
+            {
+                // Find the middle position of the current search range.
+                int mid = low + (high - low) / 2;
+
+                // Compare the middle username with the username being searched.
+                int comparison = string.Compare(sortedPlayers[mid].Username, cleanUsername,StringComparison.OrdinalIgnoreCase);
+
+                if (comparison == 0)
+                {
+                    // Return the player if the username matches.
+                    return sortedPlayers[mid];
+                }
+                else if (comparison < 0)
+                {
+                    // Search the right half if the middle username comes before the target.
+                    low = mid + 1;
+                }   
+                else
+                {
+                    // Search the left half if the middle username comes after the target.
+                    high = mid - 1;
+                }
+                    
+            }
+
+            // Return null if no matching username is found.
+            return null;
 
         }
 
@@ -78,8 +128,19 @@ namespace Services
             return players.AsReadOnly();
         }
 
+
+        /// <summary>
+        /// Restores players from saved data after validating the collection.
+        /// Checks for null entries, invalid IDs, and duplicate player IDs or usernames.
+        /// Updates the next player ID based on the restored players.
+        /// </summary>
+        /// <param name="loadedPlayers">The collection of players to restore.</param>
+        /// <exception cref="ArgumentNullException">Thrown when the collection is null.</exception>
+        /// <exception cref="ArgumentException">Thrown when the collection contains null entries or invalid player IDs.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when duplicate player IDs or usernames are found.</exception>
         public void RestorePlayers(IEnumerable<Player> loadedPlayers)
         {
+            // Check for null player collection.
             if (loadedPlayers == null)
                 throw new ArgumentNullException(nameof(loadedPlayers));
 
@@ -98,7 +159,7 @@ namespace Services
                     nameof(loadedPlayers));
 
             // Check for duplicate player IDs.
-            if (restoredPlayers.Select(p => p.PlayerId).Distinct().Count()!= restoredPlayers.Count)
+            if (restoredPlayers.Select(p => p.PlayerId).Distinct().Count() != restoredPlayers.Count)
                 throw new InvalidOperationException(
                     "Duplicate player IDs found in loaded data.");
 
@@ -112,7 +173,7 @@ namespace Services
             players.AddRange(restoredPlayers);
 
             // Generate the next ID based on the highest existing ID.
-            nextPlayerId = players.Count == 0 ? 1: players.Max(p => p.PlayerId) + 1;
+            nextPlayerId = players.Count == 0 ? 1 : players.Max(p => p.PlayerId) + 1;
 
         }
 
