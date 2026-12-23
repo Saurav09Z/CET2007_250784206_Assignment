@@ -7,9 +7,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\Business_Logic\GameLibrary.Services.csproj" />
-    <ProjectReference Include="..\Presistence\GameLibrary.Persistence.csproj" />
+ <ItemGroup>
+    <ProjectReference Include="..\GameLibrary.Services\GameLibrary.Services.csproj" />
+    <ProjectReference Include="..\GameLibrary.Persistence\GameLibrary.Persistence.csproj" />
   </ItemGroup>
 
 </Project>

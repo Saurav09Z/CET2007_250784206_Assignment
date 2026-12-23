@@ -92,7 +92,8 @@ namespace GameLibrary.Presentation
                         if (!sortedPlayers.Any())
                         {
                             Console.WriteLine("No players are registered.");
-                            return;
+                            ConsoleHelper.PromptGoBack();
+                            break;
                         }
 
                         ConsoleHelper.DisplayReport(sortedPlayers, "Most Active Players"); 
