@@ -49,16 +49,6 @@ namespace Services
            return games;
         }
 
-        /// <summary>
-        /// Displays the details of all games in the library.
-        /// </summary>
-        //public void ListAllGames()
-        //{
-        //    foreach (var game in games)
-        //    {
-        //        Console.WriteLine(game.ToString());
-        //    }
-        //}
 
     }
 }

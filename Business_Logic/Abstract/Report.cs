@@ -28,7 +28,7 @@ namespace Services.Abstract
         /// Generates the report using the stored player collection.
         /// Each derived report class provides its own implementation.
         /// </summary>
-        public abstract void GenerateReport();
+        public abstract List<Player> GenerateReport();
 
     }
 }

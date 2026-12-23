@@ -6,6 +6,6 @@ namespace Services.Interfaces
 {
     public interface IReport
     {
-        void GenerateReport();
+        List<Player> GenerateReport();
     }
 }

@@ -20,37 +20,10 @@ namespace Services
         }
 
         /// <summary>
-        /// Generates a report displaying players ordered by their
-        /// total gameplay hours in descending order.
+        /// Generates a report containing players sorted by their total
+        /// gameplay hours in descending order using the Insertion Sort algorithm.
         /// </summary>
-        public override void GenerateReport()
-        {
-            if (!Players.Any())
-            {
-                Console.WriteLine("No players available to generate the report.");
-                return;
-            }
-
-            int count = 1;
-
-            var sortedPlayers = InsertionSort();
-
-            Console.WriteLine("===========Most Active Players ============");
-            foreach (var player in sortedPlayers)
-            {
-                Console.WriteLine(
-                  $"{count}. {player.Username} - {player.GetTotalHoursPlayed():F2} hours");
-                count++;
-            }
-            Console.WriteLine("=========== ===================== ============");
-        }
-
-        /// <summary>
-        /// Sorts players by their total gameplay hours in descending order
-        /// using the Insertion Sort algorithm.
-        /// </summary>
-        /// <returns>A sorted copy of the player collection.</returns>
-        private List<Player> InsertionSort()
+        public override List<Player> GenerateReport()
         {
             // Create a copy so the original player collection is not changed.
             List<Player> sortedPlayers = Players.ToList();
@@ -78,5 +51,7 @@ namespace Services
 
             return sortedPlayers;
         }
+
+       
     }
 }

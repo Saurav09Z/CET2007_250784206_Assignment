@@ -35,33 +35,16 @@ namespace Services
         }
 
         /// <summary>
-        /// Generates and displays a leaderboard of players who have recorded
-        /// statistics for the selected game, ordered by their highest score.
+        /// Generates a leaderboard of players who have recorded statistics
+        /// for the selected game, ordered by high score in descending order.
         /// </summary>
-        public override void GenerateReport()
+        /// <returns>A list of players sorted by their high scores.</returns>
+        public override List<Player> GenerateReport()
         {
-            var sortedPlayers = Players.Where(p => p.HasStatsForGame(GameId)).OrderByDescending(p => p.GetScoreByGame(GameId)).ToList();
+            // Filter players who have statistics for the selected game,
+            // then sort them by high score in descending order.
+            return Players.Where(p => p.HasStatsForGame(GameId)).OrderByDescending(p => p.GetScoreByGame(GameId)).ToList();
 
-            if (!sortedPlayers.Any())
-            {
-                Console.WriteLine("\nNo players have statistics for the selected game.");
-                return;
-            }
-
-            Console.WriteLine(
-                $"\n=========== Players Top Score for Game {game.Title} ============");
-
-            int count = 1;
-
-            foreach (var player in sortedPlayers)
-            {
-                Console.WriteLine(
-                    $"{count}. {player.Username} - {player.GetScoreByGame(GameId)} points");
-
-                count++;
-            }
-
-            Console.WriteLine("=========== ===================== ============");
         }
     }
 }
