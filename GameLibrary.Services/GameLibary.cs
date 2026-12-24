@@ -9,14 +9,14 @@ namespace GameLibrary.Services
     /// </summary>
     public class GameLibary
     {
-        private List<Game> games;
+        private List<Game> _games;
 
         /// <summary>
         /// Initialises the game library with the available games.
         /// </summary>
         public GameLibary()
         {
-            games = new List<Game> {
+            _games = new List<Game> {
               new Game(1, "Siva: The Third Eye", "Action-Adventure"),
               new Game(2, "Star Crusher", "Action-Arcade"),
             };
@@ -30,7 +30,7 @@ namespace GameLibrary.Services
         /// <returns>The matching Game object, or null if no game is found.</returns>
         public Game? GetGameById(int gameId)
         {
-            foreach (var game in games)
+            foreach (var game in _games)
             {
                 if (game.GameId == gameId)
                 {
@@ -46,7 +46,7 @@ namespace GameLibrary.Services
         /// <returns></returns>
         public IEnumerable<Game> GetAllGames()
         {
-           return games;
+           return _games;
         }
 
 

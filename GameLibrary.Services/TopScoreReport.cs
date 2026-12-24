@@ -12,8 +12,8 @@ namespace GameLibrary.Services
     public class TopScoreReport : Report
     {
 
-        private readonly Game game;
-        public int GameId { get;  }
+        private readonly Game _game;
+        public int GameId { get; }
 
         /// <summary>
         /// Initialises the top score report for a specific game.
@@ -31,7 +31,7 @@ namespace GameLibrary.Services
                 throw new ArgumentException("Invalid Game ID.", nameof(gameId));
 
             GameId = gameId;
-            game = selectedGame;
+            _game = selectedGame;
         }
 
         /// <summary>

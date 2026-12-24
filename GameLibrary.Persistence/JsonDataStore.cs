@@ -11,22 +11,20 @@ namespace GameLibrary.Persistence
     public class JsonDataStore : IDataStore
     {
 
-        //private readonly string filePath = Path.Combine(AppContext.BaseDirectory, "Data", "players.json");
-
-        private readonly string filePath;
+        private readonly string _filePath;
 
         public JsonDataStore(string? filePath = null)
         {
-            this.filePath = filePath ?? Path.Combine(AppContext.BaseDirectory, "Data", "players.json");
+            this._filePath = filePath ?? Path.Combine(AppContext.BaseDirectory, "Data", "players.json");
         }
 
 
         public List<Player> LoadPlayers()
         {
-            if (!File.Exists(filePath))
+            if (!File.Exists(_filePath))
                 return new List<Player>();
 
-            string jsonData = File.ReadAllText(filePath);
+            string jsonData = File.ReadAllText(_filePath);
 
             List<PlayerDto> loadedPlayers = JsonSerializer.Deserialize<List<PlayerDto>>(jsonData) ?? new List<PlayerDto>();
 
@@ -124,10 +122,10 @@ namespace GameLibrary.Persistence
             string json = JsonSerializer.Serialize(playersToSave, options);
 
             // Ensure the directory exists before saving.
-            Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
 
             // Write the JSON data to the file.
-            File.WriteAllText(filePath, json);
+            File.WriteAllText(_filePath, json);
         }
     }
 }

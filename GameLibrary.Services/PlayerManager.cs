@@ -10,8 +10,8 @@ namespace GameLibrary.Services
     /// </summary>
     public class PlayerManager
     {
-        private readonly List<Player> players = new List<Player>();
-        private int nextPlayerId = 1;
+        private readonly List<Player> _players = new List<Player>();
+        private int _nextPlayerId = 1;
 
         /// <summary>
         /// Registers a new player and assigns them a unique player ID.
@@ -28,7 +28,7 @@ namespace GameLibrary.Services
             string cleanName = username.Trim();
 
             // Prevent duplicate usernames (case-insensitive)
-            foreach (Player p in players)
+            foreach (Player p in _players)
             {
                 if (p.Username.Equals(cleanName, StringComparison.OrdinalIgnoreCase))
                 {
@@ -36,8 +36,8 @@ namespace GameLibrary.Services
                 }
             }
 
-            var player = new Player(nextPlayerId++, cleanName);
-            players.Add(player);
+            var player = new Player(_nextPlayerId++, cleanName);
+            _players.Add(player);
             return player;
         }
 
@@ -52,7 +52,7 @@ namespace GameLibrary.Services
                 throw new ArgumentOutOfRangeException( nameof(playerId), "Player ID must be greater than zero.");
 
             // Search through the player collection for a matching ID.
-            foreach (var player in players)
+            foreach (var player in _players)
             {
                 if (playerId == player.PlayerId)
                 {
@@ -81,7 +81,7 @@ namespace GameLibrary.Services
             string cleanUsername = username.Trim();
 
             // Create a sorted copy of players by username for binary search.
-            List<Player> sortedPlayers = players.OrderBy(p => p.Username, StringComparer.OrdinalIgnoreCase).ToList();
+            List<Player> sortedPlayers = _players.OrderBy(p => p.Username, StringComparer.OrdinalIgnoreCase).ToList();
 
             // Set the initial search boundaries.
             int low = 0;
@@ -125,7 +125,7 @@ namespace GameLibrary.Services
         /// <returns>A collection containing all registered players.</returns>
         public IEnumerable<Player> GetAllPlayers()
         {
-            return players.AsReadOnly();
+            return _players.AsReadOnly();
         }
 
 
@@ -169,11 +169,11 @@ namespace GameLibrary.Services
                     "Duplicate usernames found in loaded data.");
 
             // Replace existing players only after validation succeeds.
-            players.Clear();
-            players.AddRange(restoredPlayers);
+            _players.Clear();
+            _players.AddRange(restoredPlayers);
 
             // Generate the next ID based on the highest existing ID.
-            nextPlayerId = players.Count == 0 ? 1 : players.Max(p => p.PlayerId) + 1;
+            _nextPlayerId = _players.Count == 0 ? 1 : _players.Max(p => p.PlayerId) + 1;
 
         }
 

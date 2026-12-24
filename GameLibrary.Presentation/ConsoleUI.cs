@@ -10,17 +10,17 @@ namespace GameLibrary.Presentation
 {
     internal class ConsoleUI
     {
-        private readonly PlayerManager playerManager;
+        private readonly PlayerManager _playerManager;
         private readonly GameLibary _gameLibary;
-        private readonly ILogger logger;
-        private readonly ReportFactory reportFactory;
+        private readonly ILogger _logger;
+        private readonly ReportFactory _reportFactory;
 
         public ConsoleUI(PlayerManager playerManager, GameLibary gameLibary, ILogger logger)
         {
-            this.playerManager = playerManager ?? throw new ArgumentNullException(nameof(playerManager));
+            this._playerManager = playerManager ?? throw new ArgumentNullException(nameof(playerManager));
             this._gameLibary = gameLibary ?? throw new ArgumentNullException(nameof(gameLibary));
-            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            this.reportFactory = new ReportFactory();
+            this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            this._reportFactory = new ReportFactory();
         }
 
         public void Start()
@@ -31,7 +31,7 @@ namespace GameLibrary.Presentation
                 ShowMainMenu();
 
                 // Check whether the user entered a valid number.
-                if (!int.TryParse(Console.ReadLine(), out int choice))
+                if (!int.TryParse(Console.ReadLine()?.Trim(), out int choice))
                 {
 
                     Console.WriteLine("\n[Error] Please enter a valid number.");
@@ -62,17 +62,26 @@ namespace GameLibrary.Presentation
                         {
                             Console.WriteLine(game);
                         }
-                        logger.LogInfo("Displayed all games in the game library.");
+                        _logger.LogInfo("Displayed all games in the game library.");
                         ConsoleHelper.PromptGoBack();
                         break;
                     case 3:
                         // Display all registered players.
                         Console.WriteLine("========= All players =========");
-                        foreach (var player in playerManager.GetAllPlayers())
+                        if (!_playerManager.GetAllPlayers().Any())
                         {
-                            Console.WriteLine(player);
+                            Console.WriteLine("No players are registered.");
+                            _logger.LogInfo("No Players registered to display.");
                         }
-                        logger.LogInfo("Displayed all registered players.");
+                        else
+                        {
+                            foreach (var player in _playerManager.GetAllPlayers())
+                            {
+
+                                Console.WriteLine(player);
+                            }
+                            _logger.LogInfo("Displayed all registered players.");
+                        }
                         ConsoleHelper.PromptGoBack();
                         break;
                     case 4:
@@ -86,7 +95,7 @@ namespace GameLibrary.Presentation
                         break;
                     case 7:
                         // Generate a report ranking players by total gameplay hours.
-                        IReport report = reportFactory.CreateReport(ReportType.MostActive, playerManager.GetAllPlayers());
+                        IReport report = _reportFactory.CreateReport(ReportType.MostActive, _playerManager.GetAllPlayers());
 
                         var sortedPlayers = report.GenerateReport();
                         if (!sortedPlayers.Any())
@@ -98,7 +107,7 @@ namespace GameLibrary.Presentation
 
                         ConsoleHelper.DisplayReport(sortedPlayers, "Most Active Players"); 
 
-                        logger.LogInfo("Most active players report generated.");
+                        _logger.LogInfo("Most active players report generated.");
                         ConsoleHelper.PromptGoBack();
                         break;
                     case 8:
@@ -149,19 +158,19 @@ namespace GameLibrary.Presentation
 
                 if (string.IsNullOrWhiteSpace(username))
                 {
-                    Console.WriteLine("\nUsername cannot be empty.");
+                    Console.WriteLine("\nUsername cannot be empty.\n");
                 }
                 else
                 {
                     try
                     {
-                        Player newPlayer = playerManager.AddPlayer(username);
-                        Console.WriteLine($"\nAdded: {newPlayer}");
-                        logger.LogInfo($"Player added: {newPlayer.Username} (ID: {newPlayer.PlayerId})");
+                        Player newPlayer = _playerManager.AddPlayer(username);
+                        Console.WriteLine($"\nAdded: {newPlayer}\n");
+                        _logger.LogInfo($"Player added: {newPlayer.Username} (ID: {newPlayer.PlayerId})");
                     }
                     catch (InvalidOperationException ex)
                     {
-                        Console.WriteLine($"Unable to add player: {ex.Message}");
+                        Console.WriteLine($"\nUnable to add player: {ex.Message}\n");
                     }
 
                 }
@@ -182,7 +191,17 @@ namespace GameLibrary.Presentation
                 // Get player ID
                 int playerId = ConsoleHelper.ReadInt("Player ID: ");
 
-                Player? player = playerManager.GetPlayerById(playerId);
+                if (playerId <= 0)
+                {
+                    Console.WriteLine("\nPlayer ID must be greater than zero.\n");
+
+                    if (ConsoleHelper.WaitForUser())
+                        return;
+
+                    continue;
+                }
+
+                Player? player = _playerManager.GetPlayerById(playerId);
 
                 if (player == null)
                 {
@@ -252,7 +271,7 @@ namespace GameLibrary.Presentation
                     Console.WriteLine("\nGameplay statistics recorded successfully.");
                     ConsoleHelper.DisplayPlayerStats(player);
 
-                    logger.LogInfo($"Gameplay recorded for player ID {playerId}, game ID {gameId}.");
+                    _logger.LogInfo($"Gameplay recorded for player ID {playerId}, game ID {gameId}.");
 
                 }
                 catch (InvalidOperationException ex)
@@ -275,7 +294,17 @@ namespace GameLibrary.Presentation
                 // Get player ID
                 int playerId = ConsoleHelper.ReadInt("Player ID: ");
 
-                Player? player = playerManager.GetPlayerById(playerId);
+                if (playerId <= 0)
+                {
+                    Console.WriteLine("\nPlayer ID must be greater than zero.\n");
+
+                    if (ConsoleHelper.WaitForUser())
+                        return;
+
+                    continue;
+                }
+
+                Player? player = _playerManager.GetPlayerById(playerId);
 
                 if (player == null)
                 {
@@ -359,7 +388,7 @@ namespace GameLibrary.Presentation
                 }
 
                 ConsoleHelper.DisplayPlayerStats(player);
-                logger.LogInfo($"Gameplay updated for player ID {playerId}, game ID {gameId}.");
+                _logger.LogInfo($"Gameplay updated for player ID {playerId}, game ID {gameId}.");
 
                 if (ConsoleHelper.WaitForUser())
                     return;
@@ -426,12 +455,12 @@ namespace GameLibrary.Presentation
                 }
 
                 // Search for player
-                Player? player = playerManager.GetPlayerByUsername(username);
+                Player? player = _playerManager.GetPlayerByUsername(username);
 
                 if (player == null)
                 {
                     Console.WriteLine($"\nNo player found with username '{username}'.\n");
-                    logger.LogInfo($"Player search unsuccessful. Username: {username}.");
+                    _logger.LogInfo($"Player search unsuccessful. Username: {username}.");
                     if (ConsoleHelper.WaitForUser())
                         return;
 
@@ -440,7 +469,7 @@ namespace GameLibrary.Presentation
 
                 // Display search result
                 Console.WriteLine($"\nPlayer found: {player}");
-                logger.LogInfo($"Player search successful. Username: {username}.");
+                _logger.LogInfo($"Player search successful. Username: {username}.");
                 ConsoleHelper.DisplayPlayerStats(player);
 
                 // Wait for user
@@ -469,12 +498,12 @@ namespace GameLibrary.Presentation
                 }
 
                 // Search for player
-                Player? player = playerManager.GetPlayerById(playerId);
+                Player? player = _playerManager.GetPlayerById(playerId);
 
                 if (player == null)
                 {
                     Console.WriteLine($"\nPlayer not found for ID '{playerId}'.\n");
-                    logger.LogInfo($"Player search unsuccessful. Player ID: {playerId}.");
+                    _logger.LogInfo($"Player search unsuccessful. Player ID: {playerId}.");
                     if (ConsoleHelper.WaitForUser())
                         return;
 
@@ -483,7 +512,7 @@ namespace GameLibrary.Presentation
 
                 // Display search result
                 Console.WriteLine($"\nPlayer found: {player}");
-                logger.LogInfo($"Player search successful. Player ID: {playerId}.");
+                _logger.LogInfo($"Player search successful. Player ID: {playerId}.");
                 // Display the player's statistics
 
                 ConsoleHelper.DisplayPlayerStats(player);
@@ -501,7 +530,7 @@ namespace GameLibrary.Presentation
                 Console.WriteLine("========= Top Score Report for Game =========");
 
                 // Check whether players exist
-                if (!playerManager.GetAllPlayers().Any())
+                if (!_playerManager.GetAllPlayers().Any())
                 {
                     Console.WriteLine("\nNo players available to generate a report.");
 
@@ -536,22 +565,20 @@ namespace GameLibrary.Presentation
                 }
 
                 //Generate report
-                IReport report = reportFactory.CreateReport(ReportType.TopScore, playerManager.GetAllPlayers(), selectedGameId, _gameLibary);
+                IReport report = _reportFactory.CreateReport(ReportType.TopScore, _playerManager.GetAllPlayers(), selectedGameId, _gameLibary);
 
                 var sortedPlayers = report.GenerateReport();
 
                 if (!sortedPlayers.Any())
                 {
                     Console.WriteLine("No players have recorded statistics for this game.");
+                    if (ConsoleHelper.WaitForUser())
                     return;
                 }
 
-                ConsoleHelper.DisplayReport(
-                           sortedPlayers,
-                           $"Top High Scores for Game: {selectedGame.Title}",
-                           selectedGameId);
+                ConsoleHelper.DisplayReport( sortedPlayers, $"Top High Scores for Game: {selectedGame.Title}", selectedGameId);
 
-                logger.LogInfo($"Top score report generated for game {selectedGame.Title}.");
+                _logger.LogInfo($"Top score report generated for game {selectedGame.Title}.");
 
                 //Wait for user
                 if (ConsoleHelper.WaitForUser())
