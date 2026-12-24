@@ -14,7 +14,7 @@ namespace GameLibrary.Services
         public int PlayerId { get; private set; }
         public string Username { get; private set; }
 
-        private readonly List<PlayerStats> playerStats = new List<PlayerStats>();
+        private readonly List<PlayerStats> _playerStats = new List<PlayerStats>();
 
         /// <summary>
         /// Creates a new player with a unique ID and username.
@@ -56,7 +56,7 @@ namespace GameLibrary.Services
                 throw new InvalidOperationException("Statistics already exist for this game.");
 
             var stats = new PlayerStats(gameId, hours, score);
-            playerStats.Add(stats);
+            _playerStats.Add(stats);
         }
 
         /// <summary>
@@ -66,7 +66,7 @@ namespace GameLibrary.Services
         public double GetTotalHoursPlayed()
         {
             double totalHours = 0;
-            foreach (var stats in playerStats)
+            foreach (var stats in _playerStats)
             {
                 totalHours += stats.HoursPlayed;
             }
@@ -83,7 +83,7 @@ namespace GameLibrary.Services
         public int? GetScoreByGame(int gameId)
         {
             int? score = null;
-            foreach (var stats in playerStats)
+            foreach (var stats in _playerStats)
             {
                 if (stats.GameId == gameId)
                 {
@@ -106,7 +106,7 @@ namespace GameLibrary.Services
         public bool UpdateStats(int gameId, double hours, int score, out bool newHighScore)
         {
             newHighScore = false;
-            var stats = playerStats.FirstOrDefault(s => s.GameId == gameId);
+            var stats = _playerStats.FirstOrDefault(s => s.GameId == gameId);
 
             if (stats == null)
                 return false;
@@ -123,7 +123,7 @@ namespace GameLibrary.Services
         /// <returns>True if a statistics record exists; otherwise, false.</returns>
         public bool HasStatsForGame(int gameId)
         {
-            return playerStats.Any(s => s.GameId == gameId);
+            return _playerStats.Any(s => s.GameId == gameId);
         }
 
         /// <summary>
@@ -137,7 +137,7 @@ namespace GameLibrary.Services
 
         public IReadOnlyList<PlayerStats> GetAllStats()
         {
-            return playerStats.AsReadOnly();
+            return _playerStats.AsReadOnly();
         }
 
         public void LoadStats(PlayerStats stats)
@@ -149,7 +149,7 @@ namespace GameLibrary.Services
                 throw new InvalidOperationException(
                     "Statistics already exist for this game.");
 
-            playerStats.Add(stats);
+            _playerStats.Add(stats);
         }
     }
 }   

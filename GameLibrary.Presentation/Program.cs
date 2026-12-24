@@ -22,7 +22,11 @@ namespace GameLibrary.Presentation
 
             // Load previously saved players.
             if (!LoadSavedPlayers(dataStore, playerManager, logger))
+            {
+                logger.LogInfo("Application terminated because player data could not be loaded.");
                 return;
+            }
+                
 
             ConsoleUI consoleUI = new ConsoleUI(playerManager, gameLibary, logger);
 
@@ -85,7 +89,7 @@ namespace GameLibrary.Presentation
             try
             {
                 dataStore.SavePlayers(playerManager.GetAllPlayers());
-                Console.WriteLine("Player data saved successfully.");
+                
                 logger.LogInfo("Player data saved successfully.");
             }
             catch (UnauthorizedAccessException ex)

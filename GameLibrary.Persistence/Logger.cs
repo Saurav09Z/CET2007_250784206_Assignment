@@ -8,11 +8,10 @@ namespace GameLibrary.Persistence
     public class Logger : ILogger
     {
         // Singleton instance.
-        private static readonly Logger instance = new Logger();
+        private static readonly Logger _instance = new Logger();
 
         // Log file location.
-        private readonly string filePath = Path.Combine(
-            AppContext.BaseDirectory, "Data", "application.log");
+        private readonly string _filePath = Path.Combine(AppContext.BaseDirectory, "Data", "application.log");
 
         /// <summary>
         ///  Private constructor prevents external instantiation.
@@ -27,7 +26,7 @@ namespace GameLibrary.Persistence
         /// <returns>Same instance of Logger class</returns>
         public static Logger GetInstance()
         {
-            return instance;
+            return _instance;
         }
 
         /// <summary>
@@ -36,6 +35,8 @@ namespace GameLibrary.Persistence
         /// <param name="message">User action to log</param>
         public void LogInfo(string message)
         {
+            if (string.IsNullOrWhiteSpace(message))
+                throw new ArgumentException("Log message cannot be empty.", nameof(message));
             WriteLog("INFO", message);
         }
 
@@ -45,6 +46,8 @@ namespace GameLibrary.Persistence
         /// <param name="message">Error to log</param>
         public void LogError(string message)
         {
+            if (string.IsNullOrWhiteSpace(message))
+                throw new ArgumentException("Log message cannot be empty.", nameof(message));
             WriteLog("ERROR", message);
         }
 
@@ -57,9 +60,9 @@ namespace GameLibrary.Persistence
         {
             string logEntry = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {level}: {message}{Environment.NewLine}";
 
-            Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
 
-            File.AppendAllText(filePath, logEntry);
+            File.AppendAllText(_filePath, logEntry);
         }
       
     }
