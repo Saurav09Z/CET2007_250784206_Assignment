@@ -7,14 +7,14 @@ namespace GameLibrary.Services
     /// <summary>
     /// Manages the collection of games available in the application.
     /// </summary>
-    public class GameLibary
+    public class GameLibrary
     {
         private List<Game> _games;
 
         /// <summary>
         /// Initialises the game library with the available games.
         /// </summary>
-        public GameLibary()
+        public GameLibrary()
         {
             _games = new List<Game> {
               new Game(1, "Siva: The Third Eye", "Action-Adventure"),

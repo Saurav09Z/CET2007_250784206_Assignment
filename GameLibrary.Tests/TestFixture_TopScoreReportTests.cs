@@ -9,7 +9,7 @@ public class TestFixture_TopScoreReportTests
     public void GenerateReport_TestPlayersWithDifferentScores_ReturnsPlayersInDescendingOrder()
     {
         // Arrange
-        var gameLibrary = new GameLibary();
+        var gameLibrary = new Services.GameLibrary();
 
         var player1 = new Player(1, "Alex");
         player1.RecordStats(1, 5, 100);
@@ -38,7 +38,7 @@ public class TestFixture_TopScoreReportTests
     public void GenerateReport_TestNoPlayersWithStats_ReturnsEmptyList()
     {
         // Arrange
-        var gameLibrary = new GameLibary();
+        var gameLibrary = new Services.GameLibrary();
 
         var player1 = new Player(1, "Alex");
         player1.RecordStats(2, 5, 100);

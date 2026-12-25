@@ -25,7 +25,14 @@ namespace GameLibrary.Services
             if (string.IsNullOrWhiteSpace(username))
                 throw new ArgumentException("Username cannot be null, empty or contain only whitespace.");
 
-            string cleanName = username.Trim();
+            string cleanName = username.Trim(); 
+
+            if (cleanName.Length < 3 || cleanName.Length > 20)
+                throw new ArgumentException("Username must be 3 to 20 characters.");
+
+            if (!cleanName.All(c => char.IsLetterOrDigit(c) || c == '_'))
+                throw new ArgumentException("Use only letters, numbers and underscores.");
+
 
             // Prevent duplicate usernames (case-insensitive)
             foreach (Player p in _players)
@@ -175,6 +182,46 @@ namespace GameLibrary.Services
             // Generate the next ID based on the highest existing ID.
             _nextPlayerId = _players.Count == 0 ? 1 : _players.Max(p => p.PlayerId) + 1;
 
+        }
+
+
+        public void ChangeUsername(int playerId, string newUsername)
+        {
+            Player? player = GetPlayerById(playerId);
+
+            if (player is null)
+                throw new InvalidOperationException("Player not found.");
+
+            if (string.IsNullOrWhiteSpace(newUsername))
+                throw new ArgumentException("Username cannot be empty.");
+
+
+            string cleanName = newUsername.Trim();
+
+            if (cleanName.Length < 3 || cleanName.Length > 20)
+                throw new ArgumentException("Username must be 3 to 20 characters.");
+
+            if (!cleanName.All(c => char.IsLetterOrDigit(c) || c == '_'))
+                throw new ArgumentException("Use only letters, numbers and underscores.");
+
+            foreach (Player p in _players)
+            {
+                if (p != player && p.Username.Equals(cleanName, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException($"Username '{cleanName}' is already taken.");
+            }
+            player.ChangeUsername(cleanName);
+            
+        }
+
+
+        public bool RemovePlayer(int playerId)
+        {
+            Player? player = GetPlayerById(playerId);
+
+            if (player is null)
+                return false;
+
+            return _players.Remove(player);
         }
 
     }

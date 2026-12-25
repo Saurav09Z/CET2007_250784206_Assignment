@@ -11,14 +11,14 @@ namespace GameLibrary.Presentation
     internal class ConsoleUI
     {
         private readonly PlayerManager _playerManager;
-        private readonly GameLibary _gameLibary;
+        private readonly Services.GameLibrary _gameLibrary;
         private readonly ILogger _logger;
         private readonly ReportFactory _reportFactory;
 
-        public ConsoleUI(PlayerManager playerManager, GameLibary gameLibary, ILogger logger)
+        public ConsoleUI(PlayerManager playerManager, Services.GameLibrary gameLibrary, ILogger logger)
         {
             this._playerManager = playerManager ?? throw new ArgumentNullException(nameof(playerManager));
-            this._gameLibary = gameLibary ?? throw new ArgumentNullException(nameof(gameLibary));
+            this._gameLibrary = gameLibrary ?? throw new ArgumentNullException(nameof(gameLibrary));
             this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this._reportFactory = new ReportFactory();
         }
@@ -40,9 +40,9 @@ namespace GameLibrary.Presentation
                 }
 
                 // Check whether the selected menu option is within the available range.
-                if (choice < 1 || choice > 9)
+                if (choice < 1 || choice > 8)
                 {
-                    Console.WriteLine("\n[Error] Please enter a valid choice (1-9).");
+                    Console.WriteLine("\n[Error] Please enter a valid choice (1-8).");
                     ConsoleHelper.PromptGoBack();
                     continue;
                 }
@@ -58,7 +58,7 @@ namespace GameLibrary.Presentation
                     case 2:
                         // Display all games available in the game library.
                         Console.WriteLine("========= All games =========");
-                        foreach (var game in _gameLibary.GetAllGames())
+                        foreach (var game in _gameLibrary.GetAllGames())
                         {
                             Console.WriteLine(game);
                         }
@@ -85,39 +85,23 @@ namespace GameLibrary.Presentation
                         ConsoleHelper.PromptGoBack();
                         break;
                     case 4:
-                        HandleRecordStats();
+                        HandleManagePlayers();
                         break;
                     case 5:
-                        HandleUpdateStats();
+                        HandleSearchPlayers();
                         break;
                     case 6:
-                        HandleSearch();
-                        break;
-                    case 7:
-                        // Generate a report ranking players by total gameplay hours.
-                        IReport report = _reportFactory.CreateReport(ReportType.MostActive, _playerManager.GetAllPlayers());
-
-                        var sortedPlayers = report.GenerateReport();
-                        if (!sortedPlayers.Any())
-                        {
-                            Console.WriteLine("No players are registered.");
-                            ConsoleHelper.PromptGoBack();
-                            break;
-                        }
-
-                        ConsoleHelper.DisplayReport(sortedPlayers, "Most Active Players"); 
-
-                        _logger.LogInfo("Most active players report generated.");
+                        HandleMostActiveReport();
                         ConsoleHelper.PromptGoBack();
                         break;
-                    case 8:
+                    case 7:
                         // Allow the user to select a game and generate its top score report.
                         HandleTopScoreReport();
                         break;
-                    case 9:
-                        Console.WriteLine("Thank you for using the Player Stats Manager. Goodbye!");
-
+                    case 8:
+                        Console.WriteLine("Thank you for using the Game Library & Player Stats Manager. Goodbye!");
                         return;
+
 
                 }
             }
@@ -133,12 +117,11 @@ namespace GameLibrary.Presentation
             Console.WriteLine("1. Add Player");
             Console.WriteLine("2. List All Games");
             Console.WriteLine("3. List All Players");
-            Console.WriteLine("4. Record Gameplay Statistics");
-            Console.WriteLine("5. Update Gameplay Statistics");
-            Console.WriteLine("6. Search Players");
-            Console.WriteLine("7. Generate Most Active Players Report");
-            Console.WriteLine("8. Generate Top Score Report");
-            Console.WriteLine("9. Exit");
+            Console.WriteLine("4. Manage Players");
+            Console.WriteLine("5. Search Players");
+            Console.WriteLine("6. Generate Most Active Players Report");
+            Console.WriteLine("7. Generate Top Score Report");
+            Console.WriteLine("8. Exit");
             Console.Write("\nEnter your choice: ");
         }
 
@@ -149,16 +132,17 @@ namespace GameLibrary.Presentation
                 Console.WriteLine("========= Add Player =========");
 
                 Console.Write("Enter username (or 0 to cancel): ");
-                string username = Console.ReadLine() ?? "";
+                string username = (Console.ReadLine() ?? "").Trim();
 
-
-
-                if (username.Trim() == "0")
+                if (username == "0")
                     return;
 
-                if (string.IsNullOrWhiteSpace(username))
+                string? error = ConsoleHelper.GetUsernameError(username);
+
+
+                if (error is not null)
                 {
-                    Console.WriteLine("\nUsername cannot be empty.\n");
+                    Console.WriteLine($"\n{error}\n");
                 }
                 else
                 {
@@ -182,220 +166,7 @@ namespace GameLibrary.Presentation
             }
         }
 
-        private void HandleRecordStats()
-        {
-            while (true)
-            {
-                Console.WriteLine("========= Record Gameplay Statistics =========");
-
-                // Get player ID
-                int playerId = ConsoleHelper.ReadInt("Player ID: ");
-
-                if (playerId <= 0)
-                {
-                    Console.WriteLine("\nPlayer ID must be greater than zero.\n");
-
-                    if (ConsoleHelper.WaitForUser())
-                        return;
-
-                    continue;
-                }
-
-                Player? player = _playerManager.GetPlayerById(playerId);
-
-                if (player == null)
-                {
-                    Console.WriteLine("No player found with that ID.");
-
-                    if (ConsoleHelper.WaitForUser())
-                        return;
-
-                    continue;
-                }
-
-                // Validate game ID
-                int gameId = ConsoleHelper.ReadInt("Game ID (1. Shiva, 2. Star Crusher): ");
-
-                if (gameId != 1 && gameId != 2)
-                {
-                    Console.WriteLine("Invalid Game ID. Please enter 1 or 2.");
-
-                    if (ConsoleHelper.WaitForUser())
-                        return;
-
-                    continue;
-                }
-
-                // Check existing gameplay statistics
-                if (player.HasStatsForGame(gameId))
-                {
-                    Console.WriteLine("Player already has stats recorded for this game.");
-
-                    if (ConsoleHelper.WaitForUser())
-                        return;
-
-                    continue;
-                }
-
-                // Get and validate hours
-                double hours = ConsoleHelper.ReadDouble("Hours Played: ");
-
-                if (hours <= 0)
-                {
-                    Console.WriteLine("Hours played must be greater than zero.");
-
-                    if (ConsoleHelper.WaitForUser())
-                        return;
-
-                    continue;
-                }
-
-                // Get and validate score
-                int score = ConsoleHelper.ReadInt("Score: ");
-
-                if (score < 0)
-                {
-                    Console.WriteLine("Score cannot be negative.");
-
-                    if (ConsoleHelper.WaitForUser())
-                        return;
-
-                    continue;
-                }
-
-                // Record gameplay
-                try
-                {
-                    player.RecordStats(gameId, hours, score);
-
-                    Console.WriteLine("\nGameplay statistics recorded successfully.");
-                    ConsoleHelper.DisplayPlayerStats(player);
-
-                    _logger.LogInfo($"Gameplay recorded for player ID {playerId}, game ID {gameId}.");
-
-                }
-                catch (InvalidOperationException ex)
-                {
-                    Console.WriteLine($"Unable to record gameplay: {ex.Message}");
-                }
-
-                if (ConsoleHelper.WaitForUser())
-                    return;
-            }
-
-        }
-
-        private void HandleUpdateStats()
-        {
-            while (true)
-            {
-                Console.WriteLine("========= Update Gameplay Statistics =========");
-
-                // Get player ID
-                int playerId = ConsoleHelper.ReadInt("Player ID: ");
-
-                if (playerId <= 0)
-                {
-                    Console.WriteLine("\nPlayer ID must be greater than zero.\n");
-
-                    if (ConsoleHelper.WaitForUser())
-                        return;
-
-                    continue;
-                }
-
-                Player? player = _playerManager.GetPlayerById(playerId);
-
-                if (player == null)
-                {
-                    Console.WriteLine("No player found with that ID.");
-
-                    if (ConsoleHelper.WaitForUser())
-                        return;
-
-                    continue;
-                }
-
-                // Validate game ID
-                int gameId = ConsoleHelper.ReadInt("Game ID (1. Shiva, 2. Star Crusher): ");
-
-                if (gameId != 1 && gameId != 2)
-                {
-                    Console.WriteLine("Invalid Game ID. Please enter 1 or 2.");
-
-                    if (ConsoleHelper.WaitForUser())
-                        return;
-
-                    continue;
-                }
-
-                // Check existing gameplay statistics
-                if (!player.HasStatsForGame(gameId))
-                {
-                    Console.WriteLine("No existing statistics found for this game to update.");
-
-                    if (ConsoleHelper.WaitForUser())
-                        return;
-
-                    continue;
-                }
-
-                // Get and validate additional hours
-                double hours = ConsoleHelper.ReadDouble("Additional Hours Played: ");
-
-                if (hours <= 0)
-                {
-                    Console.WriteLine("Additional hours must be greater than zero.");
-
-                    if (ConsoleHelper.WaitForUser())
-                        return;
-
-                    continue;
-                }
-
-                // Get and validate new score
-                int score = ConsoleHelper.ReadInt("New Score: ");
-
-                if (score < 0)
-                {
-                    Console.WriteLine("Score cannot be negative.");
-
-                    if (ConsoleHelper.WaitForUser())
-                        return;
-
-                    continue;
-                }
-
-                // Update gameplay statistics
-                bool updated = player.UpdateStats(gameId, hours, score, out bool newHighScore);
-
-                if (!updated)
-                {
-                    Console.WriteLine("Failed to update gameplay statistics. No existing statistics found.");
-                    if (ConsoleHelper.WaitForUser())
-                        return;
-                    continue;
-                }
-
-                if (newHighScore)
-                {
-                    Console.WriteLine("\nGameplay statistics updated successfully. New personal high score achieved!");
-
-                }
-                else
-                {
-                    Console.WriteLine("\nGameplay statistics updated successfully, but personal high score not beaten.");
-                }
-
-                ConsoleHelper.DisplayPlayerStats(player);
-                _logger.LogInfo($"Gameplay updated for player ID {playerId}, game ID {gameId}.");
-
-                if (ConsoleHelper.WaitForUser())
-                    return;
-            }
-        }
-
-        private void HandleSearch()
+        private void HandleSearchPlayers()
         {
             while (true)
             {
@@ -413,12 +184,12 @@ namespace GameLibrary.Presentation
                 {
                     case "1":
                         Console.Clear();
-                        SearchById();
+                        HandleSearchPlayerById();
                         break;
 
                     case "2":
                         Console.Clear();
-                        SearchByUsername();
+                        HandleSearchPlayerByUsername();
                         break;
 
                     case "0":
@@ -434,7 +205,7 @@ namespace GameLibrary.Presentation
             }
         }
 
-        private void SearchByUsername()
+        private void HandleSearchPlayerByUsername()
         {
             while (true)
             {
@@ -478,7 +249,7 @@ namespace GameLibrary.Presentation
             }
         }
 
-        private void SearchById()
+        private void HandleSearchPlayerById()
         {
             while (true)
             {
@@ -540,7 +311,7 @@ namespace GameLibrary.Presentation
                 }
 
                 // Display available games
-                foreach (var game in _gameLibary.GetAllGames())
+                foreach (var game in _gameLibrary.GetAllGames())
                 {
                     Console.WriteLine($"{game.GameId}. {game.Title}");
                 }
@@ -552,7 +323,7 @@ namespace GameLibrary.Presentation
                     return;
 
                 //Validate Game ID
-                Game? selectedGame = _gameLibary.GetGameById(selectedGameId);
+                Game? selectedGame = _gameLibrary.GetGameById(selectedGameId);
 
                 if (selectedGame == null)
                 {
@@ -565,7 +336,7 @@ namespace GameLibrary.Presentation
                 }
 
                 //Generate report
-                IReport report = _reportFactory.CreateReport(ReportType.TopScore, _playerManager.GetAllPlayers(), selectedGameId, _gameLibary);
+                IReport report = _reportFactory.CreateReport(ReportType.TopScore, _playerManager.GetAllPlayers(), selectedGameId, _gameLibrary);
 
                 var sortedPlayers = report.GenerateReport();
 
@@ -586,6 +357,416 @@ namespace GameLibrary.Presentation
             }
         }
 
+        private void HandleMostActiveReport() 
+        {
+            // Generate a report ranking players by total gameplay hours.
+            IReport report = _reportFactory.CreateReport(ReportType.MostActive, _playerManager.GetAllPlayers());
+
+            var sortedPlayers = report.GenerateReport();
+            if (!sortedPlayers.Any())
+            {
+                Console.WriteLine("No players are registered.");
+              
+                return;
+            }
+
+            ConsoleHelper.DisplayReport(sortedPlayers, "Most Active Players");
+
+            _logger.LogInfo("Most active players report generated.");
+            
+        }
+
+        private void HandleManagePlayers()
+        {
+            while (true)
+            {
+                // Display the available player search options.
+                Console.WriteLine("========= Manage Players =========");
+                Console.WriteLine("1. Record Gameplay Statistics");
+                Console.WriteLine("2. Update Gameplay Statistics");
+                Console.WriteLine("3. Change Username");
+                Console.WriteLine("4. Remove Player");
+                Console.WriteLine("0. Main Menu");
+                Console.Write("Enter your choice: ");
+
+                string choice = Console.ReadLine()?.Trim() ?? "";
+
+
+                // Execute the selected search option.
+                switch (choice)
+                {
+                    case "1":
+                        Console.Clear();
+                        HandleRecordGameplayStats();
+                        break;
+
+                    case "2":
+                        Console.Clear();
+                        HandleUpdateGameplayStats();
+                        break;
+
+                    case "3":
+                        Console.Clear();
+                        HandleChangeUsername();
+                        break;
+
+                    case "4":
+                        Console.Clear();
+                        HandleRemovePlayer();
+                        break;
+
+                    case "0":
+                        // Return to the main menu.
+                        return;
+
+                    default:
+                        Console.WriteLine("\nInvalid choice. Please select (1-4) or 0.\n");
+                        if (ConsoleHelper.WaitForUser())
+                            return;
+                        break;
+                }
+            }
+        }
+
+        private void HandleRecordGameplayStats()
+        {
+            while (true)
+            {
+                Console.WriteLine("========= Record Gameplay Statistics =========");
+
+                // Get player ID
+                int playerId = ConsoleHelper.ReadInt("Player ID: ");
+
+                if (playerId <= 0)
+                {
+                    Console.WriteLine("\nPlayer ID must be greater than zero.\n");
+
+                    if (ConsoleHelper.WaitForUser("go back"))
+                        return;
+
+                    continue;
+                }
+
+                Player? player = _playerManager.GetPlayerById(playerId);
+
+                if (player == null)
+                {
+                    Console.WriteLine("No player found with that ID.");
+
+                    if (ConsoleHelper.WaitForUser("go back"))
+                        return;
+
+                    continue;
+                }
+
+                // Validate game ID
+                int gameId = ConsoleHelper.ReadInt("Game ID (1. Shiva, 2. Star Crusher): ");
+
+                if (gameId != 1 && gameId != 2)
+                {
+                    Console.WriteLine("Invalid Game ID. Please enter 1 or 2.");
+
+                    if (ConsoleHelper.WaitForUser("go back"))
+                        return;
+
+                    continue;
+                }
+
+                // Check existing gameplay statistics
+                if (player.HasStatsForGame(gameId))
+                {
+                    Console.WriteLine("Player already has stats recorded for this game.");
+
+                    if (ConsoleHelper.WaitForUser("go back"))
+                        return;
+
+                    continue;
+                }
+
+                // Get and validate hours
+                double hours = ConsoleHelper.ReadDouble("Hours Played: ");
+
+                if (hours <= 0)
+                {
+                    Console.WriteLine("Hours played must be greater than zero.");
+
+                    if (ConsoleHelper.WaitForUser("go back"))
+                        return;
+
+                    continue;
+                }
+
+                // Get and validate score
+                int score = ConsoleHelper.ReadInt("Score: ");
+
+                if (score < 0)
+                {
+                    Console.WriteLine("Score cannot be negative.");
+
+                    if (ConsoleHelper.WaitForUser("go back"))
+                        return;
+
+                    continue;
+                }
+
+                // Record gameplay
+                try
+                {
+                    player.RecordStats(gameId, hours, score);
+
+                    Console.WriteLine("\nGameplay statistics recorded successfully.");
+                    ConsoleHelper.DisplayPlayerStats(player);
+
+                    _logger.LogInfo($"Gameplay recorded for player ID {playerId}, game ID {gameId}.");
+
+                }
+                catch (InvalidOperationException ex)
+                {
+                    Console.WriteLine($"Unable to record gameplay: {ex.Message}");
+                }
+
+                if (ConsoleHelper.WaitForUser("go back"))
+                    return;
+            }
+
+        }
+
+        private void HandleUpdateGameplayStats()
+        {
+            while (true)
+            {
+                Console.WriteLine("========= Update Gameplay Statistics =========");
+
+                // Get player ID
+                int playerId = ConsoleHelper.ReadInt("Player ID: ");
+
+                if (playerId <= 0)
+                {
+                    Console.WriteLine("\nPlayer ID must be greater than zero.\n");
+
+                    if (ConsoleHelper.WaitForUser("go back"))
+                        return;
+
+                    continue;
+                }
+
+                Player? player = _playerManager.GetPlayerById(playerId);
+
+                if (player == null)
+                {
+                    Console.WriteLine("No player found with that ID.");
+
+                    if (ConsoleHelper.WaitForUser("go back"))
+                        return;
+
+                    continue;
+                }
+
+                // Validate game ID
+                int gameId = ConsoleHelper.ReadInt("Game ID (1. Shiva, 2. Star Crusher): ");
+
+                if (gameId != 1 && gameId != 2)
+                {
+                    Console.WriteLine("Invalid Game ID. Please enter 1 or 2.");
+
+                    if (ConsoleHelper.WaitForUser("go back"))
+                        return;
+
+                    continue;
+                }
+
+                // Check existing gameplay statistics
+                if (!player.HasStatsForGame(gameId))
+                {
+                    Console.WriteLine("No existing statistics found for this game to update.");
+
+                    if (ConsoleHelper.WaitForUser("go back"))
+                        return;
+
+                    continue;
+                }
+
+                // Get and validate additional hours
+                double hours = ConsoleHelper.ReadDouble("Additional Hours Played: ");
+
+                if (hours <= 0)
+                {
+                    Console.WriteLine("Additional hours must be greater than zero.");
+
+                    if (ConsoleHelper.WaitForUser("go back"))
+                        return;
+
+                    continue;
+                }
+
+                // Get and validate new score
+                int score = ConsoleHelper.ReadInt("New Score: ");
+
+                if (score < 0)
+                {
+                    Console.WriteLine("Score cannot be negative.");
+
+                    if (ConsoleHelper.WaitForUser("go back"))
+                        return;
+
+                    continue;
+                }
+
+                // Update gameplay statistics
+                bool updated = player.UpdateStats(gameId, hours, score, out bool newHighScore);
+
+                if (!updated)
+                {
+                    Console.WriteLine("Failed to update gameplay statistics. No existing statistics found.");
+                    if (ConsoleHelper.WaitForUser("go back"))
+                        return;
+                    continue;
+                }
+
+                if (newHighScore)
+                {
+                    Console.WriteLine("\nGameplay statistics updated successfully. New personal high score achieved!");
+
+                }
+                else
+                {
+                    Console.WriteLine("\nGameplay statistics updated successfully, but personal high score not beaten.");
+                }
+
+                ConsoleHelper.DisplayPlayerStats(player);
+                _logger.LogInfo($"Gameplay updated for player ID {playerId}, game ID {gameId}.");
+
+                if (ConsoleHelper.WaitForUser("go back"))
+                    return;
+            }
+        }
+
+        private void HandleChangeUsername() 
+        {
+            
+
+            while (true)
+            {
+                Console.WriteLine("========= Change Username =========");
+
+                // Get player ID
+                int playerId = ConsoleHelper.ReadInt("Player ID: ");
+
+                if (playerId <= 0)
+                {
+                    Console.WriteLine("\nPlayer ID must be greater than zero.\n");
+
+                    if (ConsoleHelper.WaitForUser("go back"))
+                        return;
+
+                    continue;
+                }
+
+                Player? player = _playerManager.GetPlayerById(playerId);
+
+                if (player == null)
+                {
+                    Console.WriteLine("No player found with that ID.");
+
+                    if (ConsoleHelper.WaitForUser("go back"))
+                        return;
+
+                    continue;
+                }
+
+                string oldName = player.Username;
+
+                Console.Write("Enter username (or 0 to cancel): ");
+                string username = (Console.ReadLine() ?? "").Trim();
+
+                if (username == "0")
+                    return;
+
+                string? error = ConsoleHelper.GetUsernameError(username);
+
+
+                if (error is not null)
+                {
+                    Console.WriteLine($"\n{error}\n");
+                }
+                else
+                {
+                    try
+                    {
+                        _playerManager.ChangeUsername(playerId,username);
+                        Console.WriteLine($"\nChanged username from {oldName} to {player.Username}\n");
+                        _logger.LogInfo($"Player with ID {player.PlayerId} changed username from {oldName} to {player.Username}.");
+                    }
+                    catch (InvalidOperationException ex)
+                    {
+                        Console.WriteLine($"\nUnable to change username: {ex.Message}\n");
+                    }
+
+                }
+
+                if (ConsoleHelper.WaitForUser("go back"))
+                {
+                    return;
+                }
+            }
+        }
+
+        private void HandleRemovePlayer() 
+        {
+            while (true)
+            {
+                Console.WriteLine("========= Remove Player =========");
+
+                // Get player ID
+                int playerId = ConsoleHelper.ReadInt("Player ID: ");
+
+                if (playerId <= 0)
+                {
+                    Console.WriteLine("\nPlayer ID must be greater than zero.\n");
+
+                    if (ConsoleHelper.WaitForUser("go back"))
+                        return;
+
+                    continue;
+                }
+
+                Player? player = _playerManager.GetPlayerById(playerId);
+
+                if (player == null)
+                {
+                    Console.WriteLine("No player found with that ID.");
+
+                    if (ConsoleHelper.WaitForUser("go back"))
+                        return;
+
+                    continue;
+                }
+
+                if (ConsoleHelper.ConfirmAction($"Do you want to remove player '{player.Username}'"))
+                {
+                    string username = player.Username;
+
+                    if (_playerManager.RemovePlayer(playerId))
+                    {
+                        Console.WriteLine($"\nPlayer '{username}' was successfully removed.\n");
+                        _logger.LogInfo($"Removed player with ID {playerId} and username '{username}'.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("\nUnable to remove player.\n");
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("\nCancelled.\n");
+                }
+
+                if (ConsoleHelper.WaitForUser("go back"))
+                {
+                    return;
+                }
+            }
+        }
 
 
 

@@ -23,7 +23,7 @@ namespace GameLibrary.Services
         /// <param name="gameId">The ID of the game for which the leaderboard is generated.</param>
         /// <param name="gameLibrary">The library containing the available games.</param>
         /// <exception cref="ArgumentException">Thrown when the specified game ID does not exist in the game library.</exception>
-        public TopScoreReport(IEnumerable<Player> players, int gameId, GameLibary gameLibrary) : base(players)
+        public TopScoreReport(IEnumerable<Player> players, int gameId, GameLibrary gameLibrary) : base(players)
         {
             Game? selectedGame = gameLibrary.GetGameById(gameId);
 
