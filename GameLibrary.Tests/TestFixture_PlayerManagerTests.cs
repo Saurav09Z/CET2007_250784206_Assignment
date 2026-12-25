@@ -116,4 +116,83 @@ public class TestFixture_PlayerManagerTests
         // Act and Assert
         Assert.Throws<InvalidOperationException>(() => manager.RestorePlayers(loadedPlayers));
     }
+
+    [TestMethod]
+    public void ChangeUsername_TestValidUsername_UsernameUpdatedSuccessfully()
+    {
+        // Arrange
+        var manager = new PlayerManager();
+        var player = manager.AddPlayer("Saurav");
+
+        // Act
+        manager.ChangeUsername(player.PlayerId, "Alex");
+
+        // Assert
+        Assert.AreEqual("Alex", player.Username);
+        Assert.AreSame(player, manager.GetPlayerByUsername("alex"));
+    }
+
+    [TestMethod]
+    public void ChangeUsername_TestDuplicateUsername_ThrowsInvalidOperationException()
+    {
+        // Arrange
+        var manager = new PlayerManager();
+        manager.AddPlayer("Saurav");
+        var player = manager.AddPlayer("Alex");
+
+        // Act and Assert
+        Assert.Throws<InvalidOperationException>(
+            () => manager.ChangeUsername(player.PlayerId, "saurav"));
+    }
+
+    [TestMethod]
+    public void ChangeUsername_TestInvalidUsername_ThrowsArgumentException()
+    {
+        // Arrange
+        var manager = new PlayerManager();
+        var player = manager.AddPlayer("Saurav");
+
+        // Act and Assert
+        Assert.Throws<ArgumentException>(
+            () => manager.ChangeUsername(player.PlayerId, "Sa"));
+    }
+
+    [TestMethod]
+    public void ChangeUsername_TestNonExistingPlayer_ThrowsInvalidOperationException()
+    {
+        // Arrange
+        var manager = new PlayerManager();
+
+        // Act and Assert
+        Assert.Throws<InvalidOperationException>(
+            () => manager.ChangeUsername(1, "Alex"));
+    }
+
+    [TestMethod]
+    public void RemovePlayer_TestExistingPlayer_PlayerRemovedSuccessfully()
+    {
+        // Arrange
+        var manager = new PlayerManager();
+        var player = manager.AddPlayer("Saurav");
+
+        // Act
+        bool result = manager.RemovePlayer(player.PlayerId);
+
+        // Assert
+        Assert.IsTrue(result);
+        Assert.IsNull(manager.GetPlayerById(player.PlayerId));
+    }
+
+    [TestMethod]
+    public void RemovePlayer_TestNonExistingPlayer_ReturnsFalse()
+    {
+        // Arrange
+        var manager = new PlayerManager();
+
+        // Act
+        bool result = manager.RemovePlayer(1);
+
+        // Assert
+        Assert.IsFalse(result);
+    }
 }
