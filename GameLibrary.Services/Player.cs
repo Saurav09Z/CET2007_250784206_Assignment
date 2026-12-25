@@ -151,6 +151,15 @@ namespace GameLibrary.Services
 
             _playerStats.Add(stats);
         }
+
+        public void ChangeUsername(string newUsername)
+        {
+            if (string.IsNullOrWhiteSpace(newUsername))
+                throw new ArgumentException("Username cannot be empty.");
+
+            Username = newUsername;
+
+        }
     }
 }   
 

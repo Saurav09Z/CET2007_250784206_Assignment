@@ -16,7 +16,7 @@ namespace GameLibrary.Presentation
 
             // Create the player manager and game library used throughout the application.
             PlayerManager playerManager = new PlayerManager();
-            GameLibary gameLibary = new GameLibary();
+            Services.GameLibrary gameLibrary = new Services.GameLibrary();
 
             logger.LogInfo("Application started.");
 
@@ -28,7 +28,7 @@ namespace GameLibrary.Presentation
             }
                 
 
-            ConsoleUI consoleUI = new ConsoleUI(playerManager, gameLibary, logger);
+            ConsoleUI consoleUI = new ConsoleUI(playerManager, gameLibrary, logger);
 
             consoleUI.Start();
 

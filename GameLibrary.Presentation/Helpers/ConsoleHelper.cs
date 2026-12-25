@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace GameLibrary.Presentation.Helpers
 {
@@ -96,9 +97,18 @@ namespace GameLibrary.Presentation.Helpers
             }
         }
 
-        public static bool WaitForUser()
+        public static bool WaitForUser(string? prompt = null)
         {
-            Console.Write("Press any key to continue or '0' to return to the main menu: ");
+            if(prompt is null)
+            {
+                Console.Write("Press any key to continue or '0' to return to the main menu: ");
+            }
+            else
+            {
+                Console.WriteLine($"Press any key to continue or '0' to {prompt}");
+            }    
+
+           
 
             bool shouldExit = Console.ReadKey(true).KeyChar == '0';
 
@@ -162,6 +172,38 @@ namespace GameLibrary.Presentation.Helpers
             }
 
             Console.WriteLine("==========================================");
+        }
+
+
+        public static string? GetUsernameError(string username)
+        {
+            if (string.IsNullOrWhiteSpace(username))
+                return "Username cannot be empty.";
+
+            if (username.Length < 3 || username.Length > 20)
+                return "Username must be 3 to 20 characters.";
+
+            if (!username.All(c => char.IsLetterOrDigit(c) || c == '_'))
+                return "Use only letters, numbers and underscores.";
+
+            return null;
+        }
+
+        public static bool ConfirmAction(string prompt)
+        {
+            while (true)
+            {
+                Console.Write($"{prompt} (Y/N): ");
+                string choice = (Console.ReadLine() ?? "").Trim();
+
+                if (choice.Equals("Y", StringComparison.OrdinalIgnoreCase))
+                    return true;
+
+                if (choice.Equals("N", StringComparison.OrdinalIgnoreCase))
+                    return false;
+
+                Console.WriteLine("\nInvalid choice. Please enter Y or N.\n");
+            }
         }
     }
 }

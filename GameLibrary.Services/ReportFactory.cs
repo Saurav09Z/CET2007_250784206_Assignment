@@ -8,7 +8,7 @@ namespace GameLibrary.Services
 {
     public class ReportFactory
     {
-        public IReport CreateReport( ReportType reportType, IEnumerable<Player> players, int? gameId = null, GameLibary? gameLibrary = null)
+        public IReport CreateReport( ReportType reportType, IEnumerable<Player> players, int? gameId = null, GameLibrary? gameLibrary = null)
         {
             if (players == null)
                 throw new ArgumentNullException(nameof(players));
