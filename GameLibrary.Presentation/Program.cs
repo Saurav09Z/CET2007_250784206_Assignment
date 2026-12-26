@@ -30,7 +30,7 @@ namespace GameLibrary.Presentation
 
             ConsoleUI consoleUI = new ConsoleUI(playerManager, gameLibrary, logger);
 
-            consoleUI.Start();
+            consoleUI.Run();
 
             // Save player data when the user exits.
             SavePlayers(dataStore, playerManager, logger);

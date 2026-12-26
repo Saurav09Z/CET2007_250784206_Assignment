@@ -22,26 +22,8 @@ namespace GameLibrary.Services
         /// <exception cref="InvalidOperationException">Thrown when the username is already taken.</exception>
         public Player AddPlayer(string username)
         {
-            if (string.IsNullOrWhiteSpace(username))
-                throw new ArgumentException("Username cannot be null, empty or contain only whitespace.");
-
-            string cleanName = username.Trim(); 
-
-            if (cleanName.Length < 3 || cleanName.Length > 20)
-                throw new ArgumentException("Username must be 3 to 20 characters.");
-
-            if (!cleanName.All(c => char.IsLetterOrDigit(c) || c == '_'))
-                throw new ArgumentException("Use only letters, numbers and underscores.");
-
-
-            // Prevent duplicate usernames (case-insensitive)
-            foreach (Player p in _players)
-            {
-                if (p.Username.Equals(cleanName, StringComparison.OrdinalIgnoreCase))
-                {
-                    throw new InvalidOperationException($"Username '{cleanName}' is already taken.");
-                }
-            }
+            string cleanName = ValidateUsername(username);
+            EnsureUsernameAvailable(cleanName);
 
             var player = new Player(_nextPlayerId++, cleanName);
             _players.Add(player);
@@ -187,30 +169,13 @@ namespace GameLibrary.Services
 
         public void ChangeUsername(int playerId, string newUsername)
         {
-            Player? player = GetPlayerById(playerId);
+            Player player = GetPlayerById(playerId)
+                ?? throw new InvalidOperationException("Player not found.");
 
-            if (player is null)
-                throw new InvalidOperationException("Player not found.");
+            string cleanName = ValidateUsername(newUsername);
+            EnsureUsernameAvailable(cleanName, player);
 
-            if (string.IsNullOrWhiteSpace(newUsername))
-                throw new ArgumentException("Username cannot be empty.");
-
-
-            string cleanName = newUsername.Trim();
-
-            if (cleanName.Length < 3 || cleanName.Length > 20)
-                throw new ArgumentException("Username must be 3 to 20 characters.");
-
-            if (!cleanName.All(c => char.IsLetterOrDigit(c) || c == '_'))
-                throw new ArgumentException("Use only letters, numbers and underscores.");
-
-            foreach (Player p in _players)
-            {
-                if (p != player && p.Username.Equals(cleanName, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidOperationException($"Username '{cleanName}' is already taken.");
-            }
             player.ChangeUsername(cleanName);
-            
         }
 
 
@@ -222,6 +187,31 @@ namespace GameLibrary.Services
                 return false;
 
             return _players.Remove(player);
+        }
+
+        private static string ValidateUsername(string username)
+        {
+            if (string.IsNullOrWhiteSpace(username))
+                throw new ArgumentException("Username cannot be empty.");
+
+            string cleanName = username.Trim();
+
+            if (cleanName.Length < 3 || cleanName.Length > 20)
+                throw new ArgumentException("Username must be 3 to 20 characters.");
+
+            if (!cleanName.All(c => char.IsLetterOrDigit(c) || c == '_'))
+                throw new ArgumentException("Use only letters, numbers and underscores.");
+
+            return cleanName;
+        }
+
+        private void EnsureUsernameAvailable(string username, Player? currentPlayer = null)
+        {
+            bool taken = _players.Any(p => p != currentPlayer &&
+                p.Username.Equals(username, StringComparison.OrdinalIgnoreCase));
+
+            if (taken)
+                throw new InvalidOperationException($"Username '{username}' is already taken.");
         }
 
     }

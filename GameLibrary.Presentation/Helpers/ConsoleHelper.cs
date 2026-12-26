@@ -6,9 +6,11 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace GameLibrary.Presentation.Helpers
 {
-    internal static class ConsoleHelper
+     internal static class ConsoleHelper
     {
-        public static void PromptGoBack()
+        private delegate bool TryParser<T>(string input, out T result);
+
+        public static void WaitForMainMenu()
         {
             Console.WriteLine("\n------------------------------------");
             Console.Write("Press 0 to go back to the main menu: ");
@@ -20,95 +22,73 @@ namespace GameLibrary.Presentation.Helpers
             }
         }
 
-        public static int ReadInt(string prompt)
+        public static int ReadInt(string prompt) =>
+            ReadValue<int>(prompt, int.TryParse,
+                "Invalid input. Please enter a valid integer. Try again.");
+
+        public static double ReadDouble(string prompt) =>
+            ReadValue<double>(prompt,
+                (string input, out double value) =>
+                    double.TryParse(input, out value) && double.IsFinite(value),
+                "Invalid input. Please enter a valid number. Try again.");
+
+        /// <summary>
+        /// Reads hours played. Returns null if the value is not greater than zero.
+        /// </summary>
+        public static double? ReadPositiveHours(string prompt)
         {
+            double hours = ReadDouble(prompt);
+            if (hours > 0)
+                return hours;
 
-            int promptLine = Console.CursorTop;
-            int? errorLine = null;
-
-            while (true)
-            {
-                // Clear the previous prompt and invalid input
-                Console.SetCursorPosition(0, promptLine);
-                Console.Write(new string(' ', Console.WindowWidth - 1));
-                Console.SetCursorPosition(0, promptLine);
-
-               
-                Console.Write(prompt);
-                string input = Console.ReadLine()?.Trim() ?? "";
-
-                if (int.TryParse(input, out int result))
-                {
-                    // Clear the error message after valid input
-                    if (errorLine.HasValue)
-                    {
-                        Console.SetCursorPosition(0, errorLine.Value);
-                        Console.Write(new string(' ', Console.WindowWidth - 1));
-
-                        // Move cursor back to the line after the accepted input
-                        Console.SetCursorPosition(0, promptLine + 1);
-                    }
-
-                    return result;
-                }
-
-                // Display error below the prompt
-                errorLine = Console.CursorTop;
-                Console.WriteLine("Invalid input. Please enter a valid integer.Try again.");
-            }
-
+            Console.WriteLine("Hours must be greater than zero.");
+            return null;
         }
 
-        public static double ReadDouble(string prompt)
+        /// <summary>
+        /// Reads a score. Returns null if the value is negative.
+        /// </summary>
+        public static int? ReadNonNegativeScore(string prompt)
         {
-            int promptLine = Console.CursorTop;
-            int? errorLine = null;
+            int score = ReadInt(prompt);
+            if (score >= 0)
+                return score;
 
-            while (true)
-            {
-                // Clear the previous prompt and invalid input
-                Console.SetCursorPosition(0, promptLine);
-                Console.Write(new string(' ', Console.WindowWidth - 1));
-                Console.SetCursorPosition(0, promptLine);
-
-                
-                Console.Write(prompt);
-
-                string input = Console.ReadLine()?.Trim() ?? "";
-
-                if (double.TryParse(input, out double result) && double.IsFinite(result))
-                {
-                    // Clear the error message after valid input
-                    if (errorLine.HasValue)
-                    {
-                        Console.SetCursorPosition(0, errorLine.Value);
-                        Console.Write(new string(' ', Console.WindowWidth - 1));
-
-                        // Move cursor back to the line after the accepted input
-                        Console.SetCursorPosition(0, promptLine + 1);
-                    }
-
-                    return result;
-                }
-
-                // Display error below the prompt
-                errorLine = Console.CursorTop;
-                Console.WriteLine("Invalid input. Please enter a valid number. Try again.");
-            }
+            Console.WriteLine("Score cannot be negative.");
+            return null;
         }
+
+        /// <summary>
+        /// Repeats an action until it returns false (cancel) or the user presses '0'.
+        /// </summary>
+        public static void RunRepeated(string title, Func<bool> action, string? prompt = null)
+        {
+            do
+            {
+                Console.WriteLine($"========= {title} =========");
+
+                if (!action())
+                    return;
+            }
+            while (!WaitForUser(prompt));
+        }
+
+        /// <summary>
+        /// Repeats an action that has no cancel option.
+        /// </summary>
+        public static void RunUntilBack(string title, Action action) =>
+            RunRepeated(title, () => { action(); return true; }, "go back");
 
         public static bool WaitForUser(string? prompt = null)
         {
-            if(prompt is null)
+            if (prompt is null)
             {
                 Console.Write("Press any key to continue or '0' to return to the main menu: ");
             }
             else
             {
                 Console.WriteLine($"Press any key to continue or '0' to {prompt}");
-            }    
-
-           
+            }
 
             bool shouldExit = Console.ReadKey(true).KeyChar == '0';
 
@@ -174,7 +154,6 @@ namespace GameLibrary.Presentation.Helpers
             Console.WriteLine("==========================================");
         }
 
-
         public static string? GetUsernameError(string username)
         {
             if (string.IsNullOrWhiteSpace(username))
@@ -205,5 +184,44 @@ namespace GameLibrary.Presentation.Helpers
                 Console.WriteLine("\nInvalid choice. Please enter Y or N.\n");
             }
         }
+
+        // Shared prompt-and-retry logic for ReadInt and ReadDouble.
+        private static T ReadValue<T>(string prompt, TryParser<T> tryParse, string errorMessage)
+        {
+            int promptLine = Console.CursorTop;
+            int? errorLine = null;
+
+            while (true)
+            {
+                // Clear the previous prompt and invalid input
+                Console.SetCursorPosition(0, promptLine);
+                Console.Write(new string(' ', Console.WindowWidth - 1));
+                Console.SetCursorPosition(0, promptLine);
+
+                Console.Write(prompt);
+                string input = Console.ReadLine()?.Trim() ?? "";
+
+                if (tryParse(input, out T result))
+                {
+                    // Clear the error message after valid input
+                    if (errorLine.HasValue)
+                    {
+                        Console.SetCursorPosition(0, errorLine.Value);
+                        Console.Write(new string(' ', Console.WindowWidth - 1));
+
+                        // Move cursor back to the line after the accepted input
+                        Console.SetCursorPosition(0, promptLine + 1);
+                    }
+
+                    return result;
+                }
+
+                // Display error below the prompt
+                errorLine = Console.CursorTop;
+                Console.WriteLine(errorMessage);
+            }
+        }
     }
+
+
 }
