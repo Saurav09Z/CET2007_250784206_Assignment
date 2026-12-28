@@ -8,7 +8,8 @@ The application uses JSON file storage to save and load player information betwe
 
 ## 2. Features
 
-- **Player Management:** Register new players and display all registered players.
+- **Player Management:** Register, list, rename and remove players.
+- **Game List:** Display all available games.
 - **Gameplay Statistics:** Record and update players' gameplay hours and high scores.
 - **Player Search:** Search for players using their player ID or username.
 - **Reports:** Generate reports showing the most active players and top scores for a selected game.
@@ -38,6 +39,11 @@ The solution is organised into four projects to separate responsibilities and im
 
 ## 5. Design Choices
 
+### User Interface Structure
+
+The console interface is split by responsibility. `ConsoleUI` handles the main menu, `PlayerMenu` handles player management and gameplay statistics,
+`SearchMenu` handles searches and `ReportMenu` handles reports. `ConsoleHelper` contains shared input and display methods.
+
 ### Object-Oriented Programming
 
 The application uses object-oriented programming principles to organise its functionality:
@@ -62,7 +68,7 @@ The Factory pattern is implemented through `ReportFactory` to create different r
 The application implements the following algorithms:
 
 - **Linear Search:** Used to find players by their player ID.
-- **Binary Search:** Used to find players by username. A copy of player collection is first sorted using LINQ OrderBy, followed by a manual binary search.
+- **Binary Search:** Used to find players by username. A copy of the player collection is sorted with LINQ `OrderBy`, followed by a manual binary search. Sorting on every search adds overhead, so reusing the sorted list would be a future improvement.
 - **Insertion Sort:** Used to arrange players in descending order of total gameplay hours in the most active players report.
 - **LINQ (built-in) Sorting:** Used in the Top Score report to order players by their highest score in the selected game using OrderByDescending.
 

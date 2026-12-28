@@ -22,6 +22,8 @@ namespace GameLibrary.Services.Abstract
         /// <param name="players">The collection of players used to generate the report.</param>
         protected Report(IEnumerable<Player> players)
         {
+            if (players == null)
+                throw new ArgumentNullException(nameof(players));
             Players = players.ToList();
         }
 

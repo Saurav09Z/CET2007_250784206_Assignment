@@ -9,13 +9,14 @@ namespace GameLibrary.Services
     /// </summary>
     public class GameLibrary
     {
-        private List<Game> _games;
+        private readonly List<Game> _games;
 
         /// <summary>
         /// Initialises the game library with the available games.
         /// </summary>
         public GameLibrary()
         {
+            // Initialise the library with the predefined games.
             _games = new List<Game> {
               new Game(1, "Siva: The Third Eye", "Action-Adventure"),
               new Game(2, "Star Crusher", "Action-Arcade"),
@@ -43,10 +44,10 @@ namespace GameLibrary.Services
         /// <summary>
         /// Retrieves all games available in the library.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>A collection of all available games.</returns>
         public IEnumerable<Game> GetAllGames()
         {
-           return _games;
+            return _games.AsReadOnly();
         }
 
 

@@ -5,6 +5,9 @@ using System.Text;
 
 namespace GameLibrary.Persistence.DTOs
 {
+    /// <summary>
+    /// Represents player data for JSON serialization and deserialization.
+    /// </summary>
     internal class PlayerDto
     {
         public int PlayerId { get;  set; }

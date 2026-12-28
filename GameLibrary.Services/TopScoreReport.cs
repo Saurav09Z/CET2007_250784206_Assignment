@@ -11,7 +11,6 @@ namespace GameLibrary.Services
     /// </summary>
     public class TopScoreReport : Report
     {
-
         private readonly Game _game;
         public int GameId { get; }
 
@@ -25,6 +24,9 @@ namespace GameLibrary.Services
         /// <exception cref="ArgumentException">Thrown when the specified game ID does not exist in the game library.</exception>
         public TopScoreReport(IEnumerable<Player> players, int gameId, GameLibrary gameLibrary) : base(players)
         {
+            if (gameLibrary == null)
+                throw new ArgumentNullException(nameof(gameLibrary));
+
             Game? selectedGame = gameLibrary.GetGameById(gameId);
 
             if (selectedGame == null)
@@ -38,7 +40,10 @@ namespace GameLibrary.Services
         /// Generates a leaderboard of players who have recorded statistics
         /// for the selected game, ordered by high score in descending order.
         /// </summary>
-        /// <returns>A list of players sorted by their high scores.</returns>
+        /// <returns>
+        /// A list of players with statistics for the selected game,
+        /// sorted by high score in descending order.
+        /// </returns>
         public override List<Player> GenerateReport()
         {
             // Filter players who have statistics for the selected game,

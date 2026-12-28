@@ -6,10 +6,36 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace GameLibrary.Presentation.Helpers
 {
-     internal static class ConsoleHelper
+    /// <summary>
+    /// Provides shared console input, output, validation and navigation methods
+    /// used throughout the application.
+    /// </summary>
+    internal static class ConsoleHelper
     {
         private delegate bool TryParser<T>(string input, out T result);
 
+        /// <summary>
+        /// Displays a success or error message between two lines.
+        /// </summary>
+        public static void ShowMessage(string message)
+        {
+            if (string.IsNullOrWhiteSpace(message))
+                return;
+
+            const int minimumWidth = 40;
+            const int padding = 4;
+
+            // Calculate the required width based on the longest message line.
+            int longest = message.Split('\n').Max(text => text.Trim().Length);
+            int width = Math.Max(minimumWidth, longest + padding * 2);
+
+            string line = new string('-', width);
+            Console.WriteLine($"\n{line}\n    {message}\n{line}\n");
+        }
+
+        /// <summary>
+        /// Waits until the user presses 0 to return to the main menu.
+        /// </summary>
         public static void WaitForMainMenu()
         {
             Console.WriteLine("\n------------------------------------");
@@ -22,10 +48,20 @@ namespace GameLibrary.Presentation.Helpers
             }
         }
 
+        /// <summary>
+        /// Reads and validates an integer from the user.
+        /// </summary>
+        /// <param name="prompt">The prompt displayed when requesting an integer.</param>
+        /// <returns>The integer entered by the user.</returns>
         public static int ReadInt(string prompt) =>
             ReadValue<int>(prompt, int.TryParse,
                 "Invalid input. Please enter a valid integer. Try again.");
 
+        /// <summary>
+        /// Reads and validates a finite numeric value from the user.
+        /// </summary>
+        /// <param name="prompt">The prompt displayed when requesting a numeric value.</param>
+        /// <returns>The finite numeric value entered by the user.</returns>
         public static double ReadDouble(string prompt) =>
             ReadValue<double>(prompt,
                 (string input, out double value) =>
@@ -41,7 +77,7 @@ namespace GameLibrary.Presentation.Helpers
             if (hours > 0)
                 return hours;
 
-            Console.WriteLine("Hours must be greater than zero.");
+            ShowMessage("Hours must be greater than zero.");
             return null;
         }
 
@@ -54,7 +90,7 @@ namespace GameLibrary.Presentation.Helpers
             if (score >= 0)
                 return score;
 
-            Console.WriteLine("Score cannot be negative.");
+            ShowMessage("Score cannot be negative.");
             return null;
         }
 
@@ -67,6 +103,7 @@ namespace GameLibrary.Presentation.Helpers
             {
                 Console.WriteLine($"========= {title} =========");
 
+                // Stop repeating when the action is cancelled.
                 if (!action())
                     return;
             }
@@ -74,11 +111,16 @@ namespace GameLibrary.Presentation.Helpers
         }
 
         /// <summary>
-        /// Repeats an action that has no cancel option.
+        /// Repeats an action until the user chooses to go back.
         /// </summary>
         public static void RunUntilBack(string title, Action action) =>
             RunRepeated(title, () => { action(); return true; }, "go back");
 
+        /// <summary>
+        /// Waits for user input and determines whether to return to the previous menu.
+        /// </summary>
+        /// <param name="prompt">The optional action displayed when the user presses 0.</param>
+        /// <returns>True if the user presses 0; otherwise, false.</returns>
         public static bool WaitForUser(string? prompt = null)
         {
             if (prompt is null)
@@ -87,7 +129,7 @@ namespace GameLibrary.Presentation.Helpers
             }
             else
             {
-                Console.WriteLine($"Press any key to continue or '0' to {prompt}");
+                Console.Write($"Press any key to continue or '0' to {prompt}");
             }
 
             bool shouldExit = Console.ReadKey(true).KeyChar == '0';
@@ -100,16 +142,17 @@ namespace GameLibrary.Presentation.Helpers
         /// <summary>
         /// Displays the player's gameplay statistics for all recorded games.
         /// </summary>
-        /// <param name="player"></param>
+        /// <param name="player">The player whose statistics are displayed.</param>
         public static void DisplayPlayerStats(Player player)
         {
             Console.WriteLine($"\nStats for Player: {player.Username} (ID: {player.PlayerId})");
 
+            // Retrieve all gameplay statistics recorded by the player.
             var statsList = player.GetAllStats();
 
             if (!statsList.Any())
             {
-                Console.WriteLine("No stats available.");
+                ShowMessage("No stats available.");
             }
             else
             {
@@ -137,6 +180,7 @@ namespace GameLibrary.Presentation.Helpers
 
             foreach (var player in players)
             {
+                // Display the relevant statistics depending on the report type.
                 if (gameId.HasValue)
                 {
                     Console.WriteLine(
@@ -154,20 +198,32 @@ namespace GameLibrary.Presentation.Helpers
             Console.WriteLine("==========================================");
         }
 
+        /// <summary>
+        /// Validates a username and returns an error message if invalid.
+        /// </summary>
+        /// <param name="username">The username to validate.</param>
+        /// <returns>An error message if invalid; otherwise, null.</returns>
         public static string? GetUsernameError(string username)
         {
             if (string.IsNullOrWhiteSpace(username))
                 return "Username cannot be empty.";
 
+            // Check the username length and allowed characters.
             if (username.Length < 3 || username.Length > 20)
                 return "Username must be 3 to 20 characters.";
 
+            // Check for invalid characters.
             if (!username.All(c => char.IsLetterOrDigit(c) || c == '_'))
                 return "Use only letters, numbers and underscores.";
 
             return null;
         }
 
+        /// <summary>
+        /// Requests confirmation from the user using Y or N.
+        /// </summary>
+        /// <param name="prompt">The confirmation question displayed to the user.</param>
+        /// <returns>True if the user confirms; otherwise, false.</returns>
         public static bool ConfirmAction(string prompt)
         {
             while (true)
@@ -185,7 +241,14 @@ namespace GameLibrary.Presentation.Helpers
             }
         }
 
-        // Shared prompt-and-retry logic for ReadInt and ReadDouble.
+        /// <summary>
+        /// Shared prompt-and-retry logic for ReadInt and ReadDouble.
+        /// </summary>
+        /// <typeparam name="T">The type of value to parse.</typeparam>
+        /// <param name="prompt">The prompt displayed to the user.</param>
+        /// <param name="tryParse">The parsing method used to validate the input.</param>
+        /// <param name="errorMessage">The message displayed when parsing fails.</param>
+        /// <returns>The successfully parsed value.</returns>
         private static T ReadValue<T>(string prompt, TryParser<T> tryParse, string errorMessage)
         {
             int promptLine = Console.CursorTop;

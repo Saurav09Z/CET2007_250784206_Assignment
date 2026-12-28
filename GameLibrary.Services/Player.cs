@@ -82,16 +82,13 @@ namespace GameLibrary.Services
         /// <returns>The high score if statistics exist for the game; otherwise, null.</returns>
         public int? GetScoreByGame(int gameId)
         {
-            int? score = null;
             foreach (var stats in _playerStats)
             {
                 if (stats.GameId == gameId)
-                {
-                    score = stats.HighScore;
-                }
-
+                    return stats.HighScore;
             }
-            return score;
+
+            return null;
         }
 
 
@@ -103,6 +100,9 @@ namespace GameLibrary.Services
         /// <param name="score">The newly recorded score.</param>
         /// <param name="newHighScore">Indicates whether a new high score was achieved.</param>
         /// <returns>True if the stats were updated; otherwise, false.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// The gameplay hours or score are invalid.
+        /// </exception>
         public bool UpdateStats(int gameId, double hours, int score, out bool newHighScore)
         {
             newHighScore = false;
@@ -132,14 +132,25 @@ namespace GameLibrary.Services
         /// <returns>The player's ID and username as a formatted string.</returns>
         public override string ToString()
         {
-            return $"PlayerId: {PlayerId}, Username: {Username}";
+            return $"Id: {PlayerId}, Username: {Username}";
         }
 
+        /// <summary>
+        /// Retrieves the player's gameplay statistics.
+        /// </summary>
+        /// <returns>A read-only collection of the player's gameplay statistics.</returns>
         public IReadOnlyList<PlayerStats> GetAllStats()
         {
             return _playerStats.AsReadOnly();
         }
 
+        /// <summary>
+        /// Loads an existing gameplay statistics record into the player.
+        /// Used when restoring player data from persistent storage.
+        /// </summary>
+        /// <param name="stats">The gameplay statistics to load.</param>
+        /// <exception cref="ArgumentNullException">The statistics object is null.</exception>
+        /// <exception cref="InvalidOperationException">The player already has statistics for this game.</exception>
         public void LoadStats(PlayerStats stats)
         {
             if (stats == null)
@@ -152,12 +163,17 @@ namespace GameLibrary.Services
             _playerStats.Add(stats);
         }
 
+        /// <summary>
+        /// Changes the player's username.
+        /// </summary>
+        /// <param name="newUsername">The new username.</param>
+        /// <exception cref="ArgumentException">The username is null, empty or whitespace.</exception>
         public void ChangeUsername(string newUsername)
         {
             if (string.IsNullOrWhiteSpace(newUsername))
-                throw new ArgumentException("Username cannot be empty.");
+                throw new ArgumentException("Username cannot be empty.", nameof(newUsername));
 
-            Username = newUsername;
+            Username = newUsername.Trim();
 
         }
     }

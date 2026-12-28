@@ -8,26 +8,42 @@ using System.Text.Json;
 
 namespace GameLibrary.Persistence
 {
+    /// <summary>
+    /// Handles loading and saving player data using JSON file storage.
+    /// </summary>
     public class JsonDataStore : IDataStore
     {
 
         private readonly string _filePath;
 
+        /// <summary>
+        /// Initialises the JSON data store with the specified file path.
+        /// Uses the default application data directory when no path is provided.
+        /// </summary>
+        /// <param name="filePath">Optional path to the player data file.</param>
         public JsonDataStore(string? filePath = null)
         {
-            this._filePath = filePath ?? Path.Combine(AppContext.BaseDirectory, "Data", "players.json");
+            _filePath = Path.GetFullPath(filePath ?? Path.Combine(AppContext.BaseDirectory, "Data", "players.json"));
         }
 
-
+        /// <summary>
+        /// Loads player records from the JSON file and reconstructs their domain objects.
+        /// </summary>
+        /// <returns>A list of loaded players, or an empty list if the file does not exist.</returns>
+        /// <exception cref="JsonException">The JSON data is malformed or contains invalid entries.</exception>
+        /// <exception cref="ArgumentException">A reconstructed player or gameplay statistic contains invalid values.</exception>
         public List<Player> LoadPlayers()
         {
+            // Return an empty collection when no saved data file exists.
             if (!File.Exists(_filePath))
                 return new List<Player>();
 
+            // Read and deserialize the saved JSON data.
             string jsonData = File.ReadAllText(_filePath);
 
             List<PlayerDto> loadedPlayers = JsonSerializer.Deserialize<List<PlayerDto>>(jsonData) ?? new List<PlayerDto>();
 
+            // Reconstruct the domain objects from the loaded DTOs.
             List<Player> players = new List<Player>();
 
             foreach (var playerDto in loadedPlayers)
@@ -68,12 +84,19 @@ namespace GameLibrary.Persistence
             return players;
         }
 
+        /// <summary>
+        /// Converts player records into DTOs and saves them to the JSON file.
+        /// </summary>
+        /// <param name="players">The player records to save.</param>
+        /// <exception cref="ArgumentNullException">The player collection is null.</exception>
+        /// <exception cref="ArgumentException">The collection contains null player or statistics entries.</exception>
         public void SavePlayers(IEnumerable<Player> players)
         {
             // Check that the player collection is not null.
             if (players == null)
                 throw new ArgumentNullException(nameof(players));
 
+            // Convert player records into DTOs for JSON serialization.
             List<PlayerDto> playersToSave = new List<PlayerDto>();
 
             foreach (var existingPlayer in players)
@@ -84,8 +107,8 @@ namespace GameLibrary.Persistence
                         "Player collection cannot contain null entries.",
                         nameof(players));
 
-                // Create a DTO and copy the player's basic information.
-                var player = new PlayerDto
+                // Copy the player's basic information into a DTO.
+                var playerDto = new PlayerDto
                 {
                     PlayerId = existingPlayer.PlayerId,
                     Username = existingPlayer.Username
@@ -101,30 +124,29 @@ namespace GameLibrary.Persistence
                             "Player statistics cannot contain null entries.",
                             nameof(players));
 
-                    var stats = new PlayerStatsDto
+                    var statsDto = new PlayerStatsDto
                     {
                         GameId = existingStats.GameId,
                         HoursPlayed = existingStats.HoursPlayed,
                         HighScore = existingStats.HighScore
                     };
 
-                    player.PlayerStats.Add(stats);
+                    playerDto.PlayerStats.Add(statsDto);
                 }
 
-                // Add the converted player to the collection.
-                playersToSave.Add(player);
+                playersToSave.Add(playerDto);
             }
 
-            // Configure JSON formatting to make the file readable.
+            // Configure JSON formatting to make the saved file readable.
             var options = new JsonSerializerOptions {WriteIndented = true};
 
             // Serialize the player DTO collection into JSON.
             string json = JsonSerializer.Serialize(playersToSave, options);
 
-            // Ensure the directory exists before saving.
+            // Create the data directory if it does not already exist.
             Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
 
-            // Write the JSON data to the file.
+            // Write the serialized data to the file.
             File.WriteAllText(_filePath, json);
         }
     }

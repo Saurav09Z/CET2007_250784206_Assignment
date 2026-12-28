@@ -7,25 +7,43 @@ using System.Text;
 
 namespace GameLibrary.Presentation
 {
+    /// <summary>
+    /// Handles player management operations, including registration,
+    /// username changes, player removal and gameplay statistics.
+    /// </summary>
     internal class PlayerMenu
     {
         private readonly PlayerManager _playerManager;
         private readonly Services.GameLibrary _gameLibrary;
         private readonly ILogger _logger;
-        
 
+        /// <summary>
+        /// Initialises the menu with the player manager, game library
+        /// and application logger.
+        /// </summary>
+        /// <param name="playerManager">Manages player records.</param>
+        /// <param name="gameLibrary">Provides access to available games.</param>
+        /// <param name="logger">Records application events and errors.</param>
+        /// <exception cref="ArgumentNullException">
+        /// Thrown when any required dependency is null.
+        /// </exception>
         public PlayerMenu(PlayerManager playerManager, Services.GameLibrary gameLibrary,
             ILogger logger)
         {
             _playerManager = playerManager ?? throw new ArgumentNullException(nameof(playerManager));
             _gameLibrary = gameLibrary ?? throw new ArgumentNullException(nameof(gameLibrary));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-
         }
 
+        /// <summary>
+        /// Displays the Add Player screen until the user returns.
+        /// </summary>
         public void ShowAddPlayer() =>
             ConsoleHelper.RunRepeated("Add Player", ProcessAddPlayer);
 
+        /// <summary>
+        /// Displays the player management menu and handles user selections.
+        /// </summary>
         public void ShowManageMenu()
         {
             while (true)
@@ -62,7 +80,7 @@ namespace GameLibrary.Presentation
                     case "0":
                         return;
                     default:
-                        Console.WriteLine("\nInvalid choice. Please select (1-4) or 0.\n");
+                        ConsoleHelper.ShowMessage("Invalid choice. Please select (1-4) or 0.");
                         if (ConsoleHelper.WaitForUser())
                             return;
                         break;
@@ -70,6 +88,9 @@ namespace GameLibrary.Presentation
             }
         }
 
+        /// <summary>
+        /// Processes player registration and returns whether the operation should continue.
+        /// </summary>
         private bool ProcessAddPlayer()
         {
             Console.Write("Enter username (or 0 to cancel): ");
@@ -78,90 +99,113 @@ namespace GameLibrary.Presentation
             if (username == "0")
                 return false;
 
+            // Validate the username before attempting to register the player.
             string? error = ConsoleHelper.GetUsernameError(username);
             if (error is not null)
             {
-                Console.WriteLine($"\n{error}\n");
+                ConsoleHelper.ShowMessage(error);
                 return true;
             }
 
             try
             {
+                // Register the player and display the result.
                 Player newPlayer = _playerManager.AddPlayer(username);
-                Console.WriteLine($"\nAdded: {newPlayer}\n");
+                ConsoleHelper.ShowMessage($"Player added successfully!\n    {newPlayer}");
+
+                // Log the successful registration.
                 _logger.LogInfo($"Player added: {newPlayer.Username} (ID: {newPlayer.PlayerId})");
             }
             catch (InvalidOperationException ex)
             {
-                Console.WriteLine($"\nUnable to add player: {ex.Message}\n");
+                ConsoleHelper.ShowMessage($"Unable to add player: {ex.Message}");
+                _logger.LogError($"Unable to add player: {ex.Message}");
             }
 
             return true;
         }
-       
+
+        /// <summary>
+        /// Finds a player by ID and processes a username change.
+        /// </summary>
         private bool ProcessChangeUsername()
         {
+            // Find the player whose username will be changed.
             Player? player = FindPlayerById();
             if (player is null)
                 return true;
 
-            Console.Write("Enter new username (or 0 to cancel): ");
+            Console.Write($"For player '{player.Username}' enter new username (or 0 to cancel): ");
             string username = (Console.ReadLine() ?? "").Trim();
 
             if (username == "0")
                 return false;
 
+            // Validate the new username before updating the player.
             string? error = ConsoleHelper.GetUsernameError(username);
             if (error is not null)
             {
-                Console.WriteLine($"\n{error}\n");
+                ConsoleHelper.ShowMessage(error);
                 return true;
             }
 
+            // Keep the existing username for the confirmation message and log.
             string oldName = player.Username;
 
             try
             {
                 _playerManager.ChangeUsername(player.PlayerId, username);
-                Console.WriteLine($"\nChanged username from {oldName} to {player.Username}\n");
+                ConsoleHelper.ShowMessage($"Changed username from {oldName} to {player.Username}");
                 _logger.LogInfo($"Player with ID {player.PlayerId} changed username from {oldName} to {player.Username}.");
             }
             catch (InvalidOperationException ex)
             {
-                Console.WriteLine($"\nUnable to change username: {ex.Message}\n");
+                ConsoleHelper.ShowMessage($"Unable to change username: {ex.Message}");
+                _logger.LogError($"Unable to change username: {ex.Message}");
             }
 
             return true;
         }
 
+        /// <summary>
+        /// Removes a selected player after confirmation.
+        /// </summary>
         private void RemovePlayer()
         {
+            // Find the player to remove.
             Player? player = FindPlayerById();
             if (player is null)
                 return;
 
+            // Ask for confirmation before removing the player.
             if (!ConsoleHelper.ConfirmAction($"Do you want to remove player '{player.Username}'"))
             {
-                Console.WriteLine("\nCancelled.\n");
+                ConsoleHelper.ShowMessage("Cancelled.");
                 return;
             }
 
+            // Store the player's details before removal for the confirmation message and log.
             int playerId = player.PlayerId;
             string username = player.Username;
 
             if (_playerManager.RemovePlayer(playerId))
             {
-                Console.WriteLine($"\nPlayer '{username}' was successfully removed.\n");
+                ConsoleHelper.ShowMessage($"Player '{username}' was successfully removed.");
                 _logger.LogInfo($"Removed player with ID {playerId} and username '{username}'.");
             }
             else
             {
-                Console.WriteLine("\nUnable to remove player.\n");
+                ConsoleHelper.ShowMessage("Unable to remove player.");
+                _logger.LogError($"Unable to remove player with ID {playerId}.");
             }
         }
 
+        /// <summary>
+        /// Records gameplay statistics for a selected player and game.
+        /// </summary>
         private void RecordGameplayStats()
         {
+            // Find the player and game for which statistics will be recorded.
             Player? player = FindPlayerById();
             if (player is null)
                 return;
@@ -170,12 +214,14 @@ namespace GameLibrary.Presentation
             if (game is null)
                 return;
 
+            // Prevent recording duplicate statistics for the same game.
             if (player.HasStatsForGame(game.GameId))
             {
-                Console.WriteLine("Player already has stats recorded for this game.");
+                ConsoleHelper.ShowMessage("Player already has stats recorded for this game.");
                 return;
             }
 
+            // Collect and validate gameplay hours and score.
             double? hours = ConsoleHelper.ReadPositiveHours("Hours Played: ");
             if (hours is null)
                 return;
@@ -187,18 +233,23 @@ namespace GameLibrary.Presentation
             try
             {
                 player.RecordStats(game.GameId, hours.Value, score.Value);
-                Console.WriteLine("\nGameplay statistics recorded successfully.");
+                ConsoleHelper.ShowMessage("Gameplay statistics recorded successfully.");
                 ConsoleHelper.DisplayPlayerStats(player);
                 _logger.LogInfo($"Gameplay recorded for player ID {player.PlayerId}, game ID {game.GameId}.");
             }
             catch (InvalidOperationException ex)
             {
-                Console.WriteLine($"Unable to record gameplay: {ex.Message}");
+                ConsoleHelper.ShowMessage($"Unable to record gameplay: {ex.Message}");
+                _logger.LogError($"Unable to record gameplay for player ID {player.PlayerId}, game ID {game.GameId}: {ex.Message}");
             }
         }
 
+        /// <summary>
+        /// Updates existing gameplay statistics for a selected player and game.
+        /// </summary>
         private void UpdateGameplayStats()
         {
+            // Find the player and game whose statistics will be updated.
             Player? player = FindPlayerById();
             if (player is null)
                 return;
@@ -207,12 +258,14 @@ namespace GameLibrary.Presentation
             if (game is null)
                 return;
 
+            // Check that statistics already exist for the selected game.
             if (!player.HasStatsForGame(game.GameId))
             {
-                Console.WriteLine("No existing statistics found for this game to update.");
+                ConsoleHelper.ShowMessage("No existing statistics found for this game to update.");
                 return;
             }
 
+            // Collect and validate additional gameplay hours and the new score.
             double? hours = ConsoleHelper.ReadPositiveHours("Additional Hours Played: ");
             if (hours is null)
                 return;
@@ -221,50 +274,63 @@ namespace GameLibrary.Presentation
             if (score is null)
                 return;
 
+            // Update the existing statistics and check whether a new high score was achieved.
             if (!player.UpdateStats(game.GameId, hours.Value, score.Value, out bool newHighScore))
             {
-                Console.WriteLine("Failed to update gameplay statistics. No existing statistics found.");
+                ConsoleHelper.ShowMessage("Failed to update gameplay statistics. No existing statistics found.");
                 return;
             }
 
-            Console.WriteLine(newHighScore
-                ? "\nGameplay statistics updated successfully. New personal high score achieved!"
-                : "\nGameplay statistics updated successfully, but personal high score not beaten.");
+            ConsoleHelper.ShowMessage(newHighScore
+                ? "Gameplay statistics updated successfully. New personal high score achieved!"
+                : "Gameplay statistics updated successfully, but personal high score not beaten.");
 
             ConsoleHelper.DisplayPlayerStats(player);
             _logger.LogInfo($"Gameplay updated for player ID {player.PlayerId}, game ID {game.GameId}.");
         }
 
+        /// <summary>
+        /// Displays the available games and returns the selected game.
+        /// </summary>
+        /// <returns>The selected game, or null if the ID is invalid.</returns>
         private Game? SelectGame()
         {
             Console.WriteLine("\n========= Games =========");
 
+            // Display the available games.
             foreach (var game in _gameLibrary.GetAllGames())
                 Console.WriteLine($"{game.GameId}. {game.Title}");
 
-            Game? selected = _gameLibrary.GetGameById(ConsoleHelper.ReadInt("\nGame ID: "));
+            // Retrieve the selected game using its ID.
+            Game? selected = _gameLibrary.GetGameById(ConsoleHelper.ReadInt("Game ID: "));
 
             if (selected is null)
-                Console.WriteLine("Invalid Game ID. Please select a game from the list.");
+                ConsoleHelper.ShowMessage("Invalid Game ID. Please select a game from the list.");
 
             return selected;
         }
+
+        /// <summary>
+        /// Finds and returns a player using their ID.
+        /// </summary>
+        /// <returns>The matching player, or null if no player is found.</returns>
         private Player? FindPlayerById()
         {
+            // Read and validate the player ID.
             int playerId = ConsoleHelper.ReadInt("Player ID: ");
 
             if (playerId <= 0)
             {
-                Console.WriteLine("\nPlayer ID must be greater than zero.\n");
+                ConsoleHelper.ShowMessage("Player ID must be greater than zero.");
                 return null;
             }
 
+            // Retrieve the player using the ID.
             Player? player = _playerManager.GetPlayerById(playerId);
 
             if (player is null)
             {
-                Console.WriteLine("No player found with that ID.");
-                _logger.LogInfo($"Player lookup unsuccessful. Player ID: {playerId}.");
+                ConsoleHelper.ShowMessage("No player found with that ID.");
             }
 
             return player;

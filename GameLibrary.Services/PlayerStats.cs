@@ -28,8 +28,8 @@ namespace GameLibrary.Services
             if (gameId <= 0)
                 throw new ArgumentOutOfRangeException(nameof(gameId), "Game ID must be greater than zero.");
 
-            if (hoursPlayed < 0)
-                throw new ArgumentOutOfRangeException(nameof(hoursPlayed), "Hours played cannot be negative.");
+            if (!double.IsFinite(hoursPlayed) || hoursPlayed < 0)
+                throw new ArgumentOutOfRangeException( nameof(hoursPlayed), "Hours played must be a finite, non-negative number.");
 
             if (highScore < 0)
                 throw new ArgumentOutOfRangeException(nameof(highScore), "High score cannot be negative.");

@@ -18,7 +18,7 @@ namespace GameLibrary.Services
         /// </summary>
         /// <param name="username">The username for the new player.</param>
         /// <returns>The newly created Player object.</returns>
-        /// <exception cref="ArgumentException">Thrown when the username is null, empty or contains only whitespace..</exception>
+        /// <exception cref="ArgumentException">Thrown when the username is null, empty or contains only whitespace.</exception>
         /// <exception cref="InvalidOperationException">Thrown when the username is already taken.</exception>
         public Player AddPlayer(string username)
         {
@@ -35,6 +35,7 @@ namespace GameLibrary.Services
         /// </summary>
         /// <param name="playerId">The ID of the player to find.</param>
         /// <returns>The matching Player object, or null if no player is found.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">The player ID is zero or negative.</exception>
         public Player? GetPlayerById(int playerId)
         {
             if (playerId <= 0)
@@ -166,19 +167,31 @@ namespace GameLibrary.Services
 
         }
 
-
+        /// <summary>
+        /// Changes the username of an existing player after validating its availability.
+        /// </summary>
+        /// <param name="playerId">The ID of the player whose username will be changed.</param>
+        /// <param name="newUsername">The new username.</param>
+        /// <exception cref="InvalidOperationException">The player does not exist or the username is already taken.</exception>
+        /// <exception cref="ArgumentException">The new username is invalid.</exception>
         public void ChangeUsername(int playerId, string newUsername)
         {
             Player player = GetPlayerById(playerId)
                 ?? throw new InvalidOperationException("Player not found.");
 
             string cleanName = ValidateUsername(newUsername);
+
             EnsureUsernameAvailable(cleanName, player);
 
             player.ChangeUsername(cleanName);
         }
 
-
+        /// <summary>
+        /// Removes a player from the collection using their player ID.
+        /// </summary>
+        /// <param name="playerId">The ID of the player to remove.</param>
+        /// <returns>True if the player was removed; otherwise, false.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">The player ID is not positive.</exception>
         public bool RemovePlayer(int playerId)
         {
             Player? player = GetPlayerById(playerId);

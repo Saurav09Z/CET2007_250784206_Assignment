@@ -23,6 +23,7 @@ namespace GameLibrary.Services
         /// Generates a report containing players sorted by their total
         /// gameplay hours in descending order using the Insertion Sort algorithm.
         /// </summary>
+        /// <returns>A list of players sorted by total gameplay hours in descending order.</returns>
         public override List<Player> GenerateReport()
         {
             // Create a copy so the original player collection is not changed.

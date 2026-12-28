@@ -6,8 +6,16 @@ using GameLibrary.Persistence;
 using GameLibrary.Services;
 namespace GameLibrary.Presentation
 {
+    /// <summary>
+    /// Serves as the application entry point and coordinates startup,
+    /// data loading, menu execution and data saving.
+    /// </summary>
     internal class Program
     {
+        /// <summary>
+        /// Initialises the application, loads saved player data,
+        /// runs the console interface and saves data on exit.
+        /// </summary>
         static void Main(string[] args)
         {
             // Create the data store and logger used throughout the application.
@@ -20,14 +28,15 @@ namespace GameLibrary.Presentation
 
             logger.LogInfo("Application started.");
 
-            // Load previously saved players.
+            // Load previously saved players and stop if loading fails,
+            // preventing the saved file from being overwritten.
             if (!LoadSavedPlayers(dataStore, playerManager, logger))
             {
                 logger.LogInfo("Application terminated because player data could not be loaded.");
+                Console.ReadKey(true);
                 return;
             }
                 
-
             ConsoleUI consoleUI = new ConsoleUI(playerManager, gameLibrary, logger);
 
             consoleUI.Run();
@@ -39,6 +48,13 @@ namespace GameLibrary.Presentation
 
         }
 
+        /// <summary>
+        /// Loads saved players and restores them into the player manager.
+        /// </summary>
+        /// <param name="dataStore">The data store used to retrieve saved players.</param>
+        /// <param name="playerManager">The manager that stores the restored players.</param>
+        /// <param name="logger">The service used to record loading results and errors.</param>
+        /// <returns>True if loading succeeded, otherwise false.</returns>
         private static bool LoadSavedPlayers(IDataStore dataStore, PlayerManager playerManager, ILogger logger)
         {
             try
@@ -55,10 +71,11 @@ namespace GameLibrary.Presentation
                 }
                 return true;
             }
+            // Each error is shown to the user and recorded in the log.
             catch (JsonException ex)
             {
-                Console.WriteLine("Error: Saved player data is corrupted or invalid.");
-                logger.LogError($"Failed to load player data. Invalid or corrupted JSON: {ex.Message}");
+                Console.WriteLine($"Error: {ex.Message}");
+                logger.LogError($"Failed to load player data. {ex.Message}");
             }
             catch (IOException ex)
             {
@@ -72,18 +89,24 @@ namespace GameLibrary.Presentation
             }
             catch (ArgumentException ex)
             {
-                Console.WriteLine("Error: Saved player data contains invalid values.");
-                logger.LogError($"Failed to restore players. Saved data contains invalid values: {ex.Message}");
+                Console.WriteLine($"Error: {ex.Message}");
+                logger.LogError($"Failed to restore players: {ex.Message}");
             }
             catch (InvalidOperationException ex)
             {
-                Console.WriteLine("Error: Saved player data contains duplicate records.");
-                logger.LogError($"Failed to restore players. Saved data contains duplicate records: {ex.Message}");
+                Console.WriteLine($"Error: {ex.Message}");
+                logger.LogError($"Failed to restore players: {ex.Message}");
             }
 
             return false;
         }
 
+        /// <summary>
+        /// Saves the current player data and handles any errors encountered.
+        /// </summary>
+        /// <param name="dataStore">The data store used to save player data.</param>
+        /// <param name="playerManager">The manager containing the players to save.</param>
+        /// <param name="logger">The service used to record saving results and errors.</param>
         private static void SavePlayers(IDataStore dataStore, PlayerManager playerManager, ILogger logger)
         {
             try
@@ -109,7 +132,7 @@ namespace GameLibrary.Presentation
             }
             catch (ArgumentException ex)
             {
-                Console.WriteLine("Error: Player data contains invalid values.");
+                Console.WriteLine($"Error: {ex.Message}");
                 logger.LogError($"Invalid player data supplied for saving: {ex.Message}");
             }
         }
