@@ -9,7 +9,7 @@ The application uses JSON file storage to save and load player information betwe
 ## 2. Features
 
 - **Player Management:** Register, list, rename and remove players.
-- **Game List:** Display all available games.
+- **Game List: Display the two predefined games.
 - **Gameplay Statistics:** Record and update players' gameplay hours and high scores.
 - **Player Search:** Search for players using their player ID or username.
 - **Reports:** Generate reports showing the most active players and top scores for a selected game.
@@ -35,7 +35,7 @@ The solution is organised into four projects to separate responsibilities and im
 | GameLibrary.Presentation | Handles the console user interface and application entry point. |
 | GameLibrary.Services | Contains the application logic, player management, gameplay statistics and report generation. |
 | GameLibrary.Persistence | Handles JSON data storage and application logging. |
-| GameLibrary.Tests | Contains unit tests for core application functionality. |
+| GameLibrary.Tests |  Contains unit and integration tests for core application functionality. |
 
 ## 5. Design Choices
 
@@ -51,7 +51,7 @@ The application uses object-oriented programming principles to organise its func
 - **Encapsulation:** Classes control access to their internal data through properties and methods.
 - **Inheritance:** Report classes inherit from a common abstract Report class.
 - **Abstraction:** Interfaces such as `IReport`, `IDataStore` and `ILogger` define contracts for different components.
-- **Polymorphism:** Different report types implement the same report interface and can be used through the common `IReport` type.
+- **Polymorphism:** Different report classes provide their own implementations of report generation and can be handled through the common `IReport` interface.
 
 ### Design Patterns
 
@@ -97,8 +97,19 @@ When the application runs, a Data directory is automatically created in the Game
 3. Select **Run All Tests**.
 4. Review the test results in Test Explorer.
 
-The test project uses MSTest to verify core application functionality, including player management, gameplay statistics, reports and JSON persistence.
+The test project uses MSTest to verify core application functionality through unit and integration tests. Unit tests cover areas such as player management, gameplay statistics, reports and JSON persistence, while integration tests verify that different components work together correctly.
 
 ## 8. Version Control
 
-Git and GitHub are used to manage the project's source code and track development progress through commits.
+Git and GitHub were used to manage the source code and track development progress through regular commits. Commit messages describe the changes made during development, providing a record of the implementation process.
+
+### Continuous Integration
+
+GitHub Actions is used to automate the build and testing process. The workflow runs on a Windows environment using the .NET 10 SDK.
+When code is pushed to the master branch or a pull request is created, the workflow automatically:
+
+1. Restores the project dependencies.
+2. Builds the solution to check for compilation errors.
+3. Runs the automated unit and integration tests.
+
+This helps identify build or testing issues whenever changes are made to the project.
